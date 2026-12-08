@@ -1,0 +1,25 @@
+ARQUIVO: TP2_C1_R2.csv
+LINHAS: 240
+COLUNAS: 21
+
+  1 | Time
+  2 | cabeca_E_0_0_X
+  3 | cabeca_E_0_0_Y
+  4 | ombro_E_0_0_X
+  5 | ombro_E_0_0_Y
+  6 | cotovelo_E_0_0_X
+  7 | cotovelo_E_0_0_Y
+  8 | pulso_E_0_0_X
+  9 | pulso_E_0_0_Y
+ 10 | quadril_E_0_0_X
+ 11 | quadril_E_0_0_Y
+ 12 | cabeca_E_0_X
+ 13 | cabeca_E_0_Y
+ 14 | ombro_E_0_X
+ 15 | ombro_E_0_Y
+ 16 | cotovelo_E_0_X
+ 17 | cotovelo_E_0_Y
+ 18 | quadril_E_0_X
+ 19 | quadril_E_0_Y
+ 20 | pulso_E_0_X
+ 21 | pulso_E_0_Y

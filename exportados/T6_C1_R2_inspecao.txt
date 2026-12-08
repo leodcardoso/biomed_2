@@ -1,0 +1,41 @@
+ARQUIVO: T6_C1_R2.csv
+LINHAS: 275
+COLUNAS: 37
+
+  1 | Time
+  2 | cabeca_E_0_0_X
+  3 | cabeca_E_0_0_Y
+  4 | tornozelo_E_0_X
+  5 | tornozelo_E_0_Y
+  6 | joelho_E_0_X
+  7 | joelho_E_0_Y
+  8 | pulso_E_0_X
+  9 | pulso_E_0_Y
+ 10 | quadril_E_0_X
+ 11 | quadril_E_0_Y
+ 12 | cotovelo_E_0_X
+ 13 | cotovelo_E_0_Y
+ 14 | ombro_E_0_X
+ 15 | ombro_E_0_Y
+ 16 | cabeca_E_0_X
+ 17 | cabeca_E_0_Y
+ 18 | ponta_do_pe_E_0_0_X
+ 19 | ponta_do_pe_E_0_0_Y
+ 20 | calcanhar_E_0_0_X
+ 21 | calcanhar_E_0_0_Y
+ 22 | tornozelo_E_0_0_X
+ 23 | tornozelo_E_0_0_Y
+ 24 | joelho_E_0_0_X
+ 25 | joelho_E_0_0_Y
+ 26 | pulso_E_0_0_X
+ 27 | pulso_E_0_0_Y
+ 28 | quadril_E_0_0_X
+ 29 | quadril_E_0_0_Y
+ 30 | cotovelo_E_0_0_X
+ 31 | cotovelo_E_0_0_Y
+ 32 | ombro_E_0_0_X
+ 33 | ombro_E_0_0_Y
+ 34 | ponta_do_pe_E_0_X
+ 35 | ponta_do_pe_E_0_Y
+ 36 | calcanhar_E_0_X
+ 37 | calcanhar_E_0_Y
