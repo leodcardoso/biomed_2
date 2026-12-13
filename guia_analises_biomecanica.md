@@ -501,3 +501,143 @@ cálculos não devem ser descritos no relatório como realizados.
 Os arquivos `.mat` guardam dados e resultados intermediários; para
 inserir figuras no relatório, devem ser utilizados gráficos exportados
 em formato de imagem ou PDF.
+
+------------------------------------------------------------------------
+
+# 9. Figuras salvas na pasta `resultados`
+
+Esta seção descreve as imagens já exportadas. Os caminhos abaixo são
+relativos à raiz do projeto. As curvas com eixo horizontal em
+`Tempo normalizado (%)` permitem comparar repetições com durações
+diferentes; cada curva continua representando uma tentativa individual.
+
+## 9.1 T6 --- Equilíbrio unipodal
+
+### `resultados/analise_T6/T6_curvas_C1_C2_oscilacao_quadril.png`
+
+Compara o deslocamento horizontal relativo do quadril nas condições C1
+(sem perturbação) e C2 (com perturbação). As linhas tracejadas
+representam as repetições e as linhas sólidas representam as médias.
+É a figura mais diretamente relacionada às métricas de oscilação
+horizontal escolhidas para T6. A queda acentuada no extremo direito do
+gráfico deve ser conferida nos dados antes de ser interpretada; pode
+representar comportamento de borda ou dado atípico.
+
+### `resultados/analise_T6/T6_angulo_variacoes.png`
+
+Compara o ângulo de flexão do joelho ao longo da tarefa, com curvas de
+repetições e médias para C1 e C2. É uma análise angular complementar;
+não mostra o deslocamento horizontal do quadril nem substitui a figura
+de oscilação para responder à pergunta principal de T6.
+
+### `resultados/analise_T6/T6_angulo_variacoes_dp.png`
+
+Mostra a mesma comparação do ângulo do joelho da figura anterior, agora
+com uma faixa sombreada de média mais ou menos um desvio-padrão. A faixa
+representa dispersão entre repetições, não um intervalo de confiança.
+
+## 9.2 TP1 --- Afundo
+
+### `resultados/analise_TP1/TP1_deslocamento_vertical_joelho_C1_C2.png`
+
+Mostra o deslocamento vertical do joelho em relação à posição inicial
+durante o afundo, para as três repetições de cada condição. Valores mais
+negativos indicam deslocamento para baixo. A região de menor valor
+representa aproximadamente a maior descida do joelho. É a figura
+principal para discutir a excursão vertical como estimativa indireta da
+profundidade. A legenda contém uma entrada extra (`data1`), que pode ser
+removida antes de inserir a figura no relatório.
+
+### `resultados/analise_TP1/trajetoria_joelho.png`
+
+Mostra a coordenada vertical absoluta do joelho ao longo da tarefa,
+normalizada em porcentagem do tempo. Diferentemente da figura anterior,
+não subtrai a posição inicial de cada repetição. Pode ajudar a
+visualizar a trajetória geral, mas diferenças na posição de origem
+também aparecem no gráfico.
+
+### `resultados/talvez_nao_usar/TP1_angulo_variacoes.png`
+
+Compara o ângulo geométrico do tornozelo ao longo da tarefa, com as
+repetições e médias de C1 e C2. É uma medida complementar e não mede
+diretamente a profundidade do afundo ou a flexão do joelho. A pasta
+`talvez_nao_usar` indica que esta figura não foi selecionada como
+resultado principal.
+
+### `resultados/talvez_nao_usar/TP1_angulo_variacoes_dp.png`
+
+Mostra o mesmo ângulo geométrico do tornozelo, com faixas de média mais
+ou menos um desvio-padrão. A faixa é descritiva da variabilidade das
+repetições; a métrica tem a mesma limitação da figura angular anterior.
+
+## 9.3 TP2 --- Elevação dos braços
+
+### `resultados/analise_TP2/TP2_angulos_ombro_C1_C2.png`
+
+Sobrepõe o ângulo entre tronco e braço para cada repetição de C1 e C2.
+O eixo horizontal está normalizado de 0 a 100% da tarefa. Mostra o
+perfil do movimento, incluindo elevação e retorno, e ajuda a comparar
+amplitude e forma das curvas.
+
+### `resultados/analise_TP2/TP2_angulo_variacoes.png`
+
+Também compara o ângulo de elevação do braço em relação ao tronco,
+exibindo repetições e média para cada condição. É uma representação
+adicional da trajetória angular; pode ser usada no lugar da figura
+`TP2_angulos_ombro_C1_C2.png` se for a versão escolhida para o relatório.
+
+### `resultados/analise_TP2/TP2_angulo_variacoes_dp.png`
+
+Mostra a comparação angular com faixas de média mais ou menos um
+desvio-padrão. As faixas indicam a dispersão observada entre repetições,
+não significância estatística.
+
+### `resultados/analise_TP2/TP2_velocidade_angular_C1_C2.png`
+
+Mostra a velocidade angular do braço ao longo da tarefa. Valores
+positivos e negativos correspondem aos sentidos opostos do movimento
+(elevação e retorno, conforme a convenção do cálculo). Pode ser usada
+para discutir velocidade média e picos. A legenda também contém uma
+entrada extra (`data1`), que deve ser removida ou corrigida antes da
+inclusão no relatório.
+
+## 9.4 Bonecos palito em instantes representativos
+
+As imagens a seguir mostram a posição dos marcadores e as conexões
+segmentares em um instante de cada repetição indicada no nome. Servem
+para documentar a reconstrução 2D do corpo e conferir se os segmentos
+representados fazem sentido anatômico; não são gráficos de resultados
+nem representam a trajetória inteira.
+
+- `resultados/bonecos_palito/T6_C1_R1.png`: T6, condição sem perturbação,
+  repetição 1.
+- `resultados/bonecos_palito/T6_C2_R1.png`: T6, condição com
+  perturbação, repetição 1.
+- `resultados/bonecos_palito/TP1_C1_R1.png`: afundo sem carga,
+  repetição 1.
+- `resultados/bonecos_palito/TP1_C2_R1.png`: afundo com mochila,
+  repetição 1.
+- `resultados/bonecos_palito/TP2_C1_R1.png`: elevação dos braços sem
+  carga, repetição 1.
+- `resultados/bonecos_palito/TP2_C2_R1.png`: elevação dos braços com
+  mochila, repetição 1.
+
+## 9.5 Seleção sugerida para o relatório
+
+Para manter o relatório focado nas perguntas e métricas principais,
+priorizar:
+
+1. Um boneco palito por tarefa, escolhendo a condição e o instante mais
+   representativos.
+2. T6: `T6_curvas_C1_C2_oscilacao_quadril.png`.
+3. TP1: `TP1_deslocamento_vertical_joelho_C1_C2.png`.
+4. TP2: `TP2_angulos_ombro_C1_C2.png` e
+   `TP2_velocidade_angular_C1_C2.png`, se ambas as métricas forem
+   discutidas.
+
+As figuras de ângulo do joelho em T6 e de ângulo do tornozelo em TP1 são
+complementares; incluí-las somente se forem explicadas como análises
+adicionais. Antes da entrega, conferir unidades, nomes das condições,
+identificação das repetições e legendas. Corrigir as entradas `data1` e
+inspecionar os extremos das curvas de T6 antes de interpretar ou
+apresentar essas figuras.

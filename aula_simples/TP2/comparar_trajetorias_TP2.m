@@ -12,8 +12,15 @@ close all;
 
 %% 1. Carregar dados
 
-load('dados_processados_com_marcadores_unicos.mat');
+[arquivo, pasta] = uigetfile('*.mat', ...
+    'Selecione dados_processados_com_marcadores_unicos.mat');
 
+if isequal(arquivo, 0)
+    error('Nenhum arquivo selecionado.');
+end
+
+S = load(fullfile(pasta, arquivo));
+dados = S.dados;
 tempoNormalizado = linspace(0, 100, 101);
 
 trajetorias = zeros(6, length(tempoNormalizado));
