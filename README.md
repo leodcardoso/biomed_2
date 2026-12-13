@@ -1,8 +1,6 @@
 # README --- Checklist do Módulo 2: Biomecânica
 
-**Disciplina:** Introdução à Engenharia Biomédica  
-**Atividade:** Módulo 2 --- Biomecânica  
-**Prazo de entrega:** 11/12/2026
+**Disciplina:** Introdução à Engenharia Biomédica**Atividade:** Módulo 2 --- Biomecânica**Prazo de entrega:** 11/12/2026
 
 > **Ponto de partida:** os vídeos, dados e marcadores já foram coletados. Este checklist cobre as etapas entre a coleta e a entrega do relatório.
 
@@ -47,8 +45,8 @@ Marque cada item conforme concluir.
 - [X] Utilizar filtro Butterworth de ordem 2.
 - [X] Aplicar filtragem bidirecional (ida e volta) com `filtfilt`.
 - [X] Utilizar frequência de corte inicial em torno de 6 Hz.
-- [ ] Comparar sinais originais e filtrados.
-- [ ] Recalcular os ângulos articulares com os dados filtrados.
+- [x] Comparar sinais originais e filtrados.
+- [X] Recalcular os ângulos articulares com os dados filtrados.
 
 **Resultado esperado:** sinais filtrados e preparados para os cálculos biomecânicos.
 
@@ -93,13 +91,13 @@ As métricas abaixo são sugestões iniciais. A seleção final deve priorizar d
 
 ## 5. Análise e comparação dos resultados
 
-- [ ] Calcular as métricas para cada réplica individualmente.
-- [ ] Calcular a média das réplicas de cada condição.
-- [ ] Calcular uma medida de dispersão dos resultados.
-- [ ] Comparar condição base e variação usando as mesmas métricas e o mesmo trecho do movimento.
-- [ ] Gerar gráficos sobrepondo as curvas das duas condições.
-- [ ] Normalizar o tempo em porcentagem da tarefa quando as durações forem diferentes.
-- [ ] Identificar as diferenças observadas entre as condições.
+- [X] Calcular as métricas para cada réplica individualmente.
+- [X] Calcular a média das réplicas de cada condição.
+- [X] Calcular uma medida de dispersão dos resultados.
+- [X] Comparar condição base e variação usando as mesmas métricas e o mesmo trecho do movimento.
+- [X] Gerar gráficos sobrepondo as curvas das duas condições.
+- [X] Normalizar o tempo em porcentagem da tarefa.
+- [X] Identificar as diferenças observadas entre as condições.
 - [ ] Avaliar o tamanho das diferenças em relação à variação entre réplicas.
 - [ ] Classificar cada hipótese como sustentada, não sustentada ou inconclusiva pelos dados.
 - [ ] Registrar limitações que afetem a interpretação.
@@ -107,14 +105,13 @@ As métricas abaixo são sugestões iniciais. A seleção final deve priorizar d
 **Resultado esperado:** tabelas comparativas, gráficos e interpretação fundamentada nos dados.
 
 ## 6. Preparação dos materiais para o relatório
-
-- [ ] Criar os gráficos finais com títulos.
-- [ ] Identificar os eixos e incluir unidades.
-- [ ] Incluir legendas com tarefa, condição e réplica.
-- [ ] Preparar tabelas com os valores das métricas por réplica.
-- [ ] Preparar tabelas com médias e dispersões.
-- [ ] Salvar imagens dos bonecos palito em instantes representativos de cada tarefa.
-- [ ] Organizar os códigos MATLAB utilizados.
+- [X] Criar os gráficos comparativos.
+- [X] Identificar os eixos e incluir unidades.
+- [X] Incluir legendas com tarefa, condição e réplica.
+- [X] Preparar tabelas com os valores das métricas por réplica.
+- [X] Preparar tabelas com médias e dispersões.
+- [X] Salvar imagens dos bonecos palito em instantes representativos.
+- [X] Organizar os códigos MATLAB utilizados.
 - [ ] Conferir se os scripts permitem reproduzir os resultados.
 
 **Resultado esperado:** figuras, tabelas e códigos prontos para compor o relatório.
@@ -158,28 +155,3 @@ Seguir a estrutura indicada no roteiro:
 - [ ] Separar os scripts MATLAB (`.m`).
 - [ ] Separar os arquivos de dados necessários para reproduzir os resultados.
 - [ ] Conferir todos os arquivos antes da entrega.
-
----
-
-## Observações importantes do roteiro
-
-- Usar pelo menos uma réplica válida de cada condição de cada tarefa; o uso das três réplicas é recomendado.
-- Filtrar as coordenadas antes de calcular derivadas.
-- Descartar uma pequena margem nas bordas do sinal (por exemplo, 0,15 s) ao procurar picos de derivadas e integrar potência.
-- Comparar as mesmas métricas no mesmo trecho do movimento.
-- A projeção do centro de massa na base é uma medida geométrica; não é centro de pressão nem prova, isoladamente, de equilíbrio.
-- Movimentos fora do plano, perspectiva e artefatos de tecido mole podem alterar comprimentos e ângulos aparentes.
-- Não é obrigatório que os resultados confirmem as hipóteses; resultados contrários ou inconclusivos são válidos quando discutidos com base nos dados.
-
-## Controle de progresso
-
-| Etapa | Status |
-|---|---|
-| 1. Organização dos dados | Concluída |
-| 2. Preparação no MATLAB | Concluída |
-| 3. Filtragem dos dados | Parcialmente concluída |
-| 4. Cálculo das métricas | Pendente |
-| 5. Análise e comparação | Pendente |
-| 6. Preparação dos materiais | Parcialmente concluída |
-| 7. Elaboração do relatório | Pendente |
-| 8. Revisão e entrega | Pendente |
