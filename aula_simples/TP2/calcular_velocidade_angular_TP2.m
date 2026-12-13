@@ -11,18 +11,24 @@ close all;
 
 %% 1. Carregar dados
 
-[arquivo, pasta] = uigetfile('*.mat', ...
-    'Selecione dados_processados_com_marcadores_unicos.mat');
+caminhoDados = getenv('BIOMECH_DATA_FILE');
 
-if isequal(arquivo, 0)
-    error('Nenhum arquivo selecionado.');
+if isempty(caminhoDados)
+    [arquivo, pasta] = uigetfile('*.mat', ...
+        'Selecione dados_processados_com_marcadores_unicos.mat');
+
+    if isequal(arquivo, 0)
+        error('Nenhum arquivo selecionado.');
+    end
+
+    caminhoDados = fullfile(pasta, arquivo);
 end
 
-S = load(fullfile(pasta, arquivo));
+S = load(caminhoDados);
 dados = S.dados;
-%% 1. Carregar dados
 
 tempoNormalizado = linspace(0, 100, 101);
+margemBorda_s = 0.15;
 
 velocidades = zeros(6, length(tempoNormalizado));
 
@@ -109,21 +115,44 @@ for k = 1:length(dados)
     % Velocidade angular pela derivada numerica
     velocidade = gradient(angulo, t);
 
+    % Excluir as bordas em segundos ao identificar picos
+    duracao = t(end) - t(1);
+    indicesInterior = t > t(1) + margemBorda_s & ...
+                      t < t(end) - margemBorda_s;
+
+    if duracao <= 2 * margemBorda_s || sum(indicesInterior) < 2
+        error('Intervalo insuficiente apos excluir as bordas em %s.', nome);
+    end
+
+    velocidadeInterior = velocidade(indicesInterior);
+
+    if any(~isfinite(velocidadeInterior))
+        error('Velocidade angular invalida no intervalo analisado em %s.', ...
+            nome);
+    end
+
     % Tempo normalizado
     tempoPercentual = ...
-        100 * (t - t(1)) / (t(end) - t(1));
+        100 * (t - t(1)) / duracao;
 
     % Interpolar velocidade
     velocidadeNormalizada = interp1( ...
         tempoPercentual, velocidade, ...
         tempoNormalizado, 'linear');
 
+    % Tambem omitir as bordas do grafico, respeitando a duracao de cada ensaio
+    percentualInicio = 100 * margemBorda_s / duracao;
+    percentualFim = 100 - percentualInicio;
+    foraIntervalo = tempoNormalizado <= percentualInicio | ...
+                    tempoNormalizado >= percentualFim;
+    velocidadeNormalizada(foraIntervalo) = NaN;
+
     velocidades(contador, :) = velocidadeNormalizada;
 
     % Metricas individuais
-    velMaxElevacao(contador) = max(velocidade);
-    velMaxRetorno(contador) = min(velocidade);
-    picoVelocidade(contador) = max(abs(velocidade));
+    velMaxElevacao(contador) = max(velocidadeInterior);
+    velMaxRetorno(contador) = min(velocidadeInterior);
+    picoVelocidade(contador) = max(abs(velocidadeInterior));
     velocidadeMediaAbsoluta(contador) = mean(abs(velocidade));
 
     arquivos(contador) = nome;
@@ -155,10 +184,16 @@ velocidadeMediaAbsoluta = velocidadeMediaAbsoluta(ordem);
 
 %% 5. Grafico da velocidade angular
 
-figure('Name', 'Velocidade angular - TP2');
+fig = figure('Name', 'Velocidade angular - TP2', 'Color', 'w');
 
 hold on;
 grid on;
+hCurvas = gobjects(6, 1);
+ax = gca;
+ax.Color = 'w';
+ax.XColor = 'k';
+ax.YColor = 'k';
+ax.Toolbar.Visible = 'off';
 
 for i = 1:6
 
@@ -170,20 +205,23 @@ for i = 1:6
         nomeCondicao = 'C2 - Com mochila';
     end
 
-    plot(tempoNormalizado, velocidades(i, :), ...
+    hCurvas(i) = plot(tempoNormalizado, velocidades(i, :), ...
         estilo, 'LineWidth', 1.5, ...
         'DisplayName', sprintf('%s - R%d', ...
         nomeCondicao, repeticoes(i)));
 
 end
 
-yline(0, ':k', 'Velocidade zero');
+yline(0, ':k', 'HandleVisibility', 'off');
 
-xlabel('Tempo normalizado (%)');
-ylabel('Velocidade angular (graus/s)');
-title('Velocidade angular do braco - TP2');
+xlabel('Tempo normalizado (%)', 'Color', 'k');
+ylabel('Velocidade angular (graus/s)', 'Color', 'k');
+title(sprintf(['Velocidade angular do braco - TP2 ', ...
+    '(bordas de %.2f s omitidas)'], margemBorda_s), 'Color', 'k');
 
-legend('Location', 'best');
+legenda = legend(hCurvas, 'Location', 'best');
+legenda.TextColor = 'k';
+legenda.Color = 'w';
 xlim([0 100]);
 
 %% 6. Tabela individual
@@ -206,33 +244,83 @@ disp(resultados);
 
 fprintf('\n===== RESUMO POR CONDICAO =====\n');
 
-for c = ["C1", "C2"]
+condicoesResumo = ["C1"; "C2"];
+nResumo = zeros(2, 1);
+mediaVelMaxElevacao = zeros(2, 1);
+dpVelMaxElevacao = zeros(2, 1);
+mediaVelMaxRetorno = zeros(2, 1);
+dpVelMaxRetorno = zeros(2, 1);
+mediaPicoVelocidade = zeros(2, 1);
+dpPicoVelocidade = zeros(2, 1);
+mediaVelocidadeAbsoluta = zeros(2, 1);
+dpVelocidadeAbsoluta = zeros(2, 1);
 
-    idx = condicoes == c;
+for i = 1:numel(condicoesResumo)
 
-    fprintf('\n%s\n', c);
+    idx = condicoes == condicoesResumo(i);
 
+    nResumo(i) = sum(idx);
+    mediaVelMaxElevacao(i) = mean(velMaxElevacao(idx));
+    dpVelMaxElevacao(i) = std(velMaxElevacao(idx));
+    mediaVelMaxRetorno(i) = mean(velMaxRetorno(idx));
+    dpVelMaxRetorno(i) = std(velMaxRetorno(idx));
+    mediaPicoVelocidade(i) = mean(picoVelocidade(idx));
+    dpPicoVelocidade(i) = std(picoVelocidade(idx));
+    mediaVelocidadeAbsoluta(i) = mean(velocidadeMediaAbsoluta(idx));
+    dpVelocidadeAbsoluta(i) = std(velocidadeMediaAbsoluta(idx));
+
+    fprintf('\n%s\n', condicoesResumo(i));
     fprintf('Velocidade maxima de elevacao: %.2f +/- %.2f graus/s\n', ...
-        mean(velMaxElevacao(idx)), std(velMaxElevacao(idx)));
+        mediaVelMaxElevacao(i), dpVelMaxElevacao(i));
 
     fprintf('Velocidade maxima de retorno: %.2f +/- %.2f graus/s\n', ...
-        mean(velMaxRetorno(idx)), std(velMaxRetorno(idx)));
+        mediaVelMaxRetorno(i), dpVelMaxRetorno(i));
 
     fprintf('Pico de velocidade em modulo: %.2f +/- %.2f graus/s\n', ...
-        mean(picoVelocidade(idx)), std(picoVelocidade(idx)));
+        mediaPicoVelocidade(i), dpPicoVelocidade(i));
 
     fprintf('Velocidade media absoluta: %.2f +/- %.2f graus/s\n', ...
-        mean(velocidadeMediaAbsoluta(idx)), ...
-        std(velocidadeMediaAbsoluta(idx)));
+        mediaVelocidadeAbsoluta(i), dpVelocidadeAbsoluta(i));
 
 end
 
+resumo = table( ...
+    condicoesResumo, nResumo, ...
+    mediaVelMaxElevacao, dpVelMaxElevacao, ...
+    mediaVelMaxRetorno, dpVelMaxRetorno, ...
+    mediaPicoVelocidade, dpPicoVelocidade, ...
+    mediaVelocidadeAbsoluta, dpVelocidadeAbsoluta, ...
+    'VariableNames', { ...
+    'Condicao', 'N', ...
+    'Media_VelMaxElevacao_graus_s', 'DP_VelMaxElevacao_graus_s', ...
+    'Media_VelMaxRetorno_graus_s', 'DP_VelMaxRetorno_graus_s', ...
+    'Media_PicoVelocidade_graus_s', 'DP_PicoVelocidade_graus_s', ...
+    'Media_VelMediaAbsoluta_graus_s', 'DP_VelMediaAbsoluta_graus_s'});
+
+disp('===== RESUMO POR CONDICAO =====');
+disp(resumo);
+
 %% 8. Salvar resultados
 
-save('velocidades_angulares_TP2.mat', ...
+pastaProjeto = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+pastaResultados = fullfile(pastaProjeto, 'resultados', 'analise_TP2');
+
+if ~exist(pastaResultados, 'dir')
+    mkdir(pastaResultados);
+end
+
+save(fullfile(pastaResultados, 'velocidades_angulares_TP2.mat'), ...
     'tempoNormalizado', 'velocidades', ...
-    'resultados', 'condicoes', 'repeticoes');
+    'resultados', 'resumo', 'condicoes', 'repeticoes', ...
+    'margemBorda_s');
 
-writetable(resultados, 'resultados_velocidade_TP2.csv');
+writetable(resultados, fullfile(pastaResultados, ...
+    'resultados_velocidade_TP2.csv'));
+writetable(resumo, fullfile(pastaResultados, ...
+    'resumo_velocidade_TP2.csv'));
 
-disp('Resultados de velocidade angular salvos.');
+exportgraphics(fig, fullfile(pastaResultados, ...
+    'TP2_velocidade_angular_C1_C2.png'), ...
+    'Resolution', 300, 'BackgroundColor', 'white');
+
+disp('Resultados de velocidade angular e figura salvos em resultados/analise_TP2.');

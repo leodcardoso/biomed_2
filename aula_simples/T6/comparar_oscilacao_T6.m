@@ -11,14 +11,20 @@ close all;
 
 %% 1. Carregar dados
 
-[arquivo, pasta] = uigetfile('*.mat', ...
-    'Selecione dados_processados_com_marcadores_unicos.mat');
+caminhoDados = getenv('BIOMECH_DATA_FILE');
 
-if isequal(arquivo, 0)
-    error('Nenhum arquivo selecionado.');
+if isempty(caminhoDados)
+    [arquivo, pasta] = uigetfile('*.mat', ...
+        'Selecione dados_processados_com_marcadores_unicos.mat');
+
+    if isequal(arquivo, 0)
+        error('Nenhum arquivo selecionado.');
+    end
+
+    caminhoDados = fullfile(pasta, arquivo);
 end
 
-S = load(fullfile(pasta, arquivo));
+S = load(caminhoDados);
 dados = S.dados;
 
 %% 2. Configuracoes
@@ -81,7 +87,7 @@ for k = 1:numel(dados)
     [tempo, ordem] = sort(tempo);
     x = x(ordem);
 
-    % Normalizar o tempo
+    % Normalizar o tempo usando a tentativa completa
     duracao = tempo(end) - tempo(1);
 
     if duracao <= 0
@@ -91,22 +97,11 @@ for k = 1:numel(dados)
 
     percentual = (tempo - tempo(1)) / duracao * 100;
 
-    % Centralizar pela media individual
-    xCentralizado = x - mean(x);
-    % Diagnostico dos ultimos pontos da trajetoria
-
-fprintf('\nArquivo: %s\n', arquivo);
-fprintf('Ultimos 5 valores de X centralizado (m):\n');
-
-disp(xCentralizado(max(1,end-4):end));
-
-fprintf('Duracao dos ultimos 5 pontos: %.4f s\n', ...
-    tempo(end) - tempo(max(1,end-4)));
     % Remover percentuais repetidos
     [percentualUnico, indices] = unique(percentual);
-    xUnico = xCentralizado(indices);
+    xUnico = x(indices) - mean(x);
 
-    % Interpolar na escala de 0 a 100%
+    % Interpolar a tentativa completa na escala da tarefa
     curva = interp1(percentualUnico, xUnico, ...
         tempoNormalizado, 'linear', NaN);
 
@@ -135,28 +130,35 @@ end
 
 %% 6. Gerar grafico
 
-figure('Color', 'w');
+fig = figure('Color', 'w');
 
 hold on;
 grid on;
 box on;
+ax = gca;
+ax.Color = 'w';
+ax.XColor = 'k';
+ax.YColor = 'k';
+ax.Toolbar.Visible = 'off';
 
 corC1 = [0.10 0.35 0.85];
 corC2 = [0.85 0.20 0.15];
+corFaixaC1 = [0.75 0.84 1.00];
+corFaixaC2 = [1.00 0.79 0.73];
 
 % Faixa de dispersao C1
 fill([tempoNormalizado fliplr(tempoNormalizado)], ...
      [mediaC1 + dpC1 fliplr(mediaC1 - dpC1)], ...
-     [0.75 0.84 1.00], ...
-     'FaceAlpha', 0.35, ...
+     corFaixaC1, ...
+     'FaceAlpha', 0.55, ...
      'EdgeColor', 'none', ...
      'HandleVisibility', 'off');
 
 % Faixa de dispersao C2
 fill([tempoNormalizado fliplr(tempoNormalizado)], ...
      [mediaC2 + dpC2 fliplr(mediaC2 - dpC2)], ...
-     [1.00 0.79 0.73], ...
-     'FaceAlpha', 0.35, ...
+     corFaixaC2, ...
+     'FaceAlpha', 0.55, ...
      'EdgeColor', 'none', ...
      'HandleVisibility', 'off');
 
@@ -193,15 +195,23 @@ hRepC1 = plot(NaN, NaN, '--', ...
 hRepC2 = plot(NaN, NaN, '--', ...
     'Color', [0.90 0.60 0.53], 'LineWidth', 1.2);
 
-legend([hRepC1, hC1, hRepC2, hC2], ...
-    {'C1 - Repeticoes', 'C1 - Media', ...
-     'C2 - Repeticoes', 'C2 - Media'}, ...
-    'Location', 'best');
+hFaixaC1 = patch(NaN, NaN, corFaixaC1, ...
+    'FaceAlpha', 0.55, 'EdgeColor', 'none');
+
+hFaixaC2 = patch(NaN, NaN, corFaixaC2, ...
+    'FaceAlpha', 0.55, 'EdgeColor', 'none');
 
 xlabel('Tempo normalizado (% da tarefa)');
 ylabel('Deslocamento horizontal relativo (m)');
 
-title('T6 - Oscilacao horizontal do quadril');
+title('T6 - Oscilacao horizontal do quadril', 'Color', 'k');
+
+legenda = legend([hRepC1, hC1, hFaixaC1, hRepC2, hC2, hFaixaC2], ...
+    {'C1 - Repeticoes', 'C1 - Media', 'C1 - Media +/- 1 DP', ...
+     'C2 - Repeticoes', 'C2 - Media', 'C2 - Media +/- 1 DP'}, ...
+    'Location', 'best');
+legenda.Color = 'w';
+legenda.TextColor = 'k';
 
 xlim([0 100]);
 
@@ -209,11 +219,21 @@ hold off;
 
 %% 7. Salvar resultados
 
-save('oscilacao_horizontal_T6.mat', ...
+pastaProjeto = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+pastaResultados = fullfile(pastaProjeto, 'resultados', 'analise_T6');
+
+if ~exist(pastaResultados, 'dir')
+    mkdir(pastaResultados);
+end
+
+save(fullfile(pastaResultados, 'oscilacao_horizontal_T6.mat'), ...
     'tempoNormalizado', ...
     'curvasC1', 'curvasC2', ...
-    'mediaC1', 'mediaC2', ...
-    'dpC1', 'dpC2');
+    'mediaC1', 'mediaC2', 'dpC1', 'dpC2');
+
+exportgraphics(fig, fullfile(pastaResultados, ...
+    'T6_curvas_C1_C2_oscilacao_quadril.png'), ...
+    'Resolution', 300, 'BackgroundColor', 'white');
 
 fprintf('\nGrafico e resultados salvos.\n');
 

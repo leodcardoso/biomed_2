@@ -11,14 +11,20 @@ close all;
 
 %% 1. Carregar dados
 
-[arquivo, pasta] = uigetfile('*.mat', ...
-    'Selecione dados_processados_com_marcadores_unicos.mat');
+caminhoDados = getenv('BIOMECH_DATA_FILE');
 
-if isequal(arquivo, 0)
-    error('Nenhum arquivo selecionado.');
+if isempty(caminhoDados)
+    [arquivo, pasta] = uigetfile('*.mat', ...
+        'Selecione dados_processados_com_marcadores_unicos.mat');
+
+    if isequal(arquivo, 0)
+        error('Nenhum arquivo selecionado.');
+    end
+
+    caminhoDados = fullfile(pasta, arquivo);
 end
 
-S = load(fullfile(pasta, arquivo));
+S = load(caminhoDados);
 dados = S.dados;
 
 %% 2. Inicializar resultados
@@ -59,13 +65,20 @@ for k = 1:numel(dados)
 
     quadril = localizarMarcador(marcadores, {'quadril'});
 
-    % Obter coordenada horizontal filtrada
+    % Obter tempo e coordenada horizontal filtrada
+    tempo = dados(k).tempo(:);
     x = quadril.xFiltrado(:);
 
-    % Remover valores invalidos
-    x = x(isfinite(x));
+    n = min(numel(tempo), numel(x));
+    tempo = tempo(1:n);
+    x = x(1:n);
 
-    if numel(x) < 2
+    % Remover valores invalidos
+    validos = isfinite(tempo) & isfinite(x);
+    tempo = tempo(validos);
+    x = x(validos);
+
+    if numel(tempo) < 2
         warning('Dados insuficientes em %s', arquivo);
         continue;
     end
@@ -165,11 +178,20 @@ disp(tabelaResumo);
 
 %% 8. Salvar resultados
 
-save('resultados_metricas_T6.mat', ...
+pastaProjeto = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+pastaResultados = fullfile(pastaProjeto, 'resultados', 'analise_T6');
+
+if ~exist(pastaResultados, 'dir')
+    mkdir(pastaResultados);
+end
+
+save(fullfile(pastaResultados, 'resultados_metricas_T6.mat'), ...
     'tabelaIndividual', 'tabelaResumo');
 
-writetable(tabelaIndividual, 'metricas_individuais_T6.csv');
-writetable(tabelaResumo, 'resumo_metricas_T6.csv');
+writetable(tabelaIndividual, fullfile(pastaResultados, ...
+    'metricas_individuais_T6.csv'));
+writetable(tabelaResumo, fullfile(pastaResultados, ...
+    'resumo_metricas_T6.csv'));
 
 fprintf('\nMetricas da T6 calculadas e salvas.\n');
 

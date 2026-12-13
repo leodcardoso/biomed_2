@@ -75,10 +75,11 @@ dispersão em torno da posição média.
 
 ## 2.2 TP1 --- Afundo
 
-1.  **Excursão vertical do joelho (m):** diferença entre as posições
-    verticais máxima e mínima do joelho durante o movimento completo. É
-    utilizada como medida indireta da variação vertical do joelho
-    durante o afundo.
+1.  **Excursão vertical total do joelho (m):** diferença entre a
+    coordenada vertical máxima e mínima do joelho durante o movimento
+    completo, `max(y) - min(y)`. É uma medida da amplitude vertical total
+    da trajetória e uma aproximação indireta da profundidade; não é
+    exatamente a distância entre a posição inicial e o ponto mais baixo.
 2.  **Excursão horizontal do joelho (m):** diferença entre as posições
     horizontais máxima e mínima do joelho durante o movimento completo.
     Permite avaliar a amplitude do deslocamento horizontal do joelho.
@@ -208,14 +209,29 @@ O roteiro recomenda descartar uma pequena margem nas bordas do sinal
 (por exemplo, 0,15 s) ao procurar picos de derivadas e ao integrar
 potência.
 
-**Situação identificada no conjunto de scripts:** não foi encontrada uma
-margem explícita de 0,15 s aplicada à procura de picos ou à integração.
+**TP2:** `calcular_velocidade_angular_TP2.m` exclui os primeiros e os
+últimos **0,15 s de cada repetição** ao procurar os picos de velocidade
+angular. O gráfico de velocidade também omite esses trechos. A velocidade
+angular absoluta média continua sendo calculada ao longo de toda a
+tentativa.
+
+**T6:** as métricas de deslocamento e RMS usam a tentativa completa; não
+se aplica a elas a margem recomendada para picos de derivadas e
+integração de potência. Os dados mostram mudanças rápidas do quadril
+perto do fim de algumas tentativas. Como a tarefa inclui uma perturbação
+externa em C2, essas mudanças podem ser uma resposta corretiva real ou
+um problema de rastreamento. Sem conferir o vídeo, não é possível
+determinar a causa; por isso, os dados completos foram mantidos e o
+movimento deve ser interpretado com cautela.
+
+**Integração de potência:** não se aplica no conjunto atual, pois não há
+cálculo de centro de massa, energia, potência ou trabalho.
 
 Também não foram encontrados scripts que implementem explicitamente: -
 Centro de massa do sistema. - Energia potencial (`Ep`). - Energia
 cinética (`Ec`). - Potência. - Trabalho positivo. - Integração com
-descarte das bordas. - `findpeaks` com margem de tempo. - Integração por
-`trapz` ou `cumtrapz` limitada às bordas.
+descarte das bordas. - Integração por `trapz` ou `cumtrapz` limitada às
+bordas.
 
 Portanto, esses itens precisariam ser implementados caso façam parte do
 planejamento final. As métricas atualmente implementadas são
@@ -233,7 +249,8 @@ angular.
 **Script:** `calcular_metricas_T6.m`
 
 Calcula, para cada repetição: - Deslocamento horizontal máximo do
-quadril. - RMS horizontal do quadril.
+quadril. - RMS horizontal do quadril. As duas métricas usam todos os
+dados filtrados válidos da tentativa.
 
 Também calcula média e desvio-padrão de C1 e C2.
 
@@ -245,20 +262,42 @@ Também calcula média e desvio-padrão de C1 e C2.
 **Script:** `comparar_oscilacao_T6.m`
 
 -   Normaliza o tempo de 0 a 100%.
--   Sobrepõe as curvas de C1 e C2.
--   Apresenta todas as repetições, a média e a faixa de dispersão.
+-   Sobrepõe as curvas completas de C1 e C2, com tempo normalizado de
+    0 a 100%.
+-   Apresenta as repetições, a média e as faixas sombreadas de média mais
+    ou menos um desvio-padrão.
+
+### Resultados observados
+
+| Métrica | C1 — sem perturbação (média ± DP) | C2 — com perturbação (média ± DP) |
+|---|---:|---:|
+| Deslocamento horizontal | 0,0853 ± 0,0168 m | 0,1130 ± 0,0230 m |
+| RMS horizontal | 0,0242 ± 0,0034 m | 0,0173 ± 0,0046 m |
+
+O deslocamento médio foi 0,0278 m maior em C2, enquanto o RMS médio foi
+0,0070 m menor. Os valores individuais e o resumo atualizado estão em
+`resultados/analise_T6/metricas_individuais_T6.csv` e
+`resultados/analise_T6/resumo_metricas_T6.csv`.
+
+Em relação ao desvio-padrão entre repetições, a diferença do deslocamento
+é da mesma ordem que a dispersão observada; a diferença do RMS também
+deve ser lida considerando a variabilidade e somente três repetições por
+condição.
 
 O script `gerar_graficos_comparativos.m` também permite gerar gráficos
 comparativos normalizados dos ângulos das tarefas.
 
 ### Resposta à pergunta
 
-A perturbação altera a oscilação horizontal do quadril. A conclusão deve
-comparar a magnitude da diferença entre C1 e C2 com a dispersão das três
-repetições.
-
-Como não foi aplicado teste estatístico, a classificação deve ser
-baseada no tamanho da diferença frente à variação observada.
+A hipótese previa aumento tanto do deslocamento quanto do RMS com a
+perturbação. Na tentativa completa, o deslocamento médio foi maior em
+C2, mas o RMS foi menor. Portanto, os resultados são mistos e **não
+permitem concluir que a hipótese de aumento de ambas as métricas foi
+sustentada**. A perturbação pode ter provocado uma resposta corretiva
+rápida que contribuiu para o deslocamento observado, mas isso não pode
+ser afirmado sem conferir o vídeo. Com três repetições por condição e
+variabilidade entre ensaios, a conclusão deve permanecer descritiva.
+Não foi realizado teste estatístico.
 
 ### Limitações
 
@@ -269,6 +308,9 @@ baseada no tamanho da diferença frente à variação observada.
 -   Apenas três repetições por condição limitam a representatividade.
 -   Deslocamento e RMS podem mostrar tendências diferentes e não
     representam diretamente a estabilidade dinâmica.
+-   Mudanças rápidas do marcador nos quadros finais podem representar
+    respostas corretivas à perturbação ou problemas de rastreamento; é
+    necessário conferir o vídeo antes de atribuir uma causa.
 
 ## 4.2 TP1 --- Afundo
 
@@ -296,27 +338,44 @@ amplitude individual. - Média e desvio-padrão por condição.
 **Script:** `comparar_trajetoria_vertical_TP1.m`
 
 -   Normaliza o tempo em porcentagem da tarefa.
--   Sobrepõe as trajetórias verticais dos joelhos esquerdo e direito.
--   Calcula a profundidade individual e o tempo do ponto mais baixo.
+-   Sobrepõe a trajetória vertical do joelho esquerdo, em coordenada
+    absoluta e em deslocamento relativo à posição inicial.
+-   A curva relativa ajuda a visualizar a descida e o retorno; o valor
+    principal da tabela continua sendo a excursão total `max(y) -
+    min(y)` calculada por `calcular_excursao_joelho_TP1.m`.
+-   O script também calcula a distância da posição inicial até o ponto
+    mais baixo. Essa é uma medida diferente e não deve ser confundida
+    com a excursão total nem usada como valor principal nesta análise.
 
 O script `calcular_inclinacao_TP1.m` permite conferir individualmente a
 inclinação da perna.
 
 ### Resultados observados
 
-Excursão vertical média do joelho: - **C1:** aproximadamente 0,4358 m. -
-**C2:** aproximadamente 0,4674 m. - **Diferença:** aproximadamente
-0,0316 m.
+Excursão vertical total do joelho (`max(y) - min(y)`) no movimento
+completo:
+
+| Condição | n | Média (m) | Desvio-padrão (m) |
+|---|---:|---:|---:|
+| C1 — sem carga | 3 | 0,4458 | 0,0063 |
+| C2 — com mochila | 3 | 0,4738 | 0,0127 |
+
+A diferença entre as médias é `C2 - C1 = 0,0281 m` (aproximadamente
+2,81 cm). Os valores anteriormente citados de 0,4358 m e 0,4674 m
+correspondiam à distância entre a posição inicial e o ponto mais baixo,
+uma métrica diferente, e foram substituídos aqui pela excursão total
+escolhida.
 
 ### Resposta à pergunta
 
-A mochila aumentou a excursão vertical média do joelho. Portanto, a
-hipótese original --- de que a carga reduziria a profundidade do
-movimento --- não foi sustentada pela amostra analisada.
-
-A diferença também esteve próxima da variação entre repetições, exigindo
-cautela. Os dados podem indicar uma tendência, mas não permitem
-generalizar ou demonstrar causalidade.
+Para a métrica escolhida, a excursão vertical total foi maior em C2 do
+que em C1. Assim, os dados não sustentam a hipótese direcional de que a
+mochila reduziria a excursão vertical. A dispersão entre repetições
+também foi maior em C2 (DP de 0,0127 m, contra 0,0063 m em C1); com
+apenas três repetições por condição, a conclusão é descritiva e não
+deve ser generalizada. Como a excursão total é uma aproximação da
+profundidade, ela não demonstra por si só que o participante desceu
+mais em relação à posição inicial.
 
 ### Limitações
 
@@ -347,11 +406,18 @@ generalizar ou demonstrar causalidade.
 
 Calcula a velocidade angular pela derivada temporal e apresenta, para
 cada repetição: - Pico de elevação. - Pico de retorno. - Pico em
-módulo. - Velocidade angular absoluta média.
+módulo. - Velocidade angular absoluta média. Os picos são procurados
+após excluir 0,15 s de cada extremidade; a média absoluta usa a tentativa
+completa.
 
 Também apresenta médias e desvios-padrão das duas condições.
 
-**Arquivo gerado:** `resultados_velocidade_TP2.csv`.
+**Arquivos gerados em `resultados/analise_TP2/`:**
+
+- `resultados_velocidade_TP2.csv`: métricas por repetição.
+- `resumo_velocidade_TP2.csv`: médias e desvios-padrão por condição.
+- `TP2_velocidade_angular_C1_C2.png`: curvas de velocidade, sem os
+  trechos de borda usados para a análise dos picos.
 
 ### Sobreposição das curvas
 
@@ -374,10 +440,22 @@ aproximadamente 102,85°.
 **Velocidade angular absoluta média:** - **C1:** aproximadamente
 48,73°/s. - **C2:** aproximadamente 58,12°/s.
 
+Após excluir 0,15 s de cada borda, os picos médios (média ± desvio-padrão)
+foram:
+
+| Métrica (graus/s) | C1 — sem carga | C2 — com mochila |
+|---|---:|---:|
+| Pico de elevação | 128,57 ± 4,35 | 125,34 ± 8,58 |
+| Pico de retorno (sinal negativo) | −110,15 ± 36,60 | −85,77 ± 4,04 |
+| Pico em módulo | 133,86 ± 12,32 | 125,34 ± 8,58 |
+
 ### Resposta à pergunta
 
-Os dados sugerem que a mochila altera a amplitude e a velocidade média
-do movimento: as médias foram maiores na condição com carga.
+As médias da amplitude angular e da velocidade angular absoluta foram
+maiores em C2. Os picos médios de elevação foram semelhantes, enquanto
+os picos de retorno apresentaram grande dispersão em C1. Assim, os
+resultados descritivos sugerem diferenças nas médias, mas a variabilidade
+entre apenas três repetições por condição exige cautela.
 
 Entretanto, os dados não permitem concluir uma diferença causal
 definitiva. É necessário considerar os picos individuais, o
@@ -437,15 +515,17 @@ condições.
 **Tabelas** - `calcular_angulos_todas_repeticoes.m` -
 `calcular_velocidade_angular_TP2.m` -
 `resultados_angulos_todas_repeticoes.csv` -
-`resultados_velocidade_TP2.csv`
+`resultados_velocidade_TP2.csv` - `resumo_velocidade_TP2.csv`
 
 ------------------------------------------------------------------------
 
 # 6. Síntese das conclusões registradas
 
--   **T6:** a conclusão depende da comparação entre a diferença das
-    médias e a dispersão das repetições. É necessário avaliar os
-    resultados individuais antes de classificar a hipótese.
+-   **T6:** usando a tentativa completa, o deslocamento horizontal médio
+    foi maior em C2, mas o RMS médio foi menor. Os resultados são mistos
+    e não permitem concluir que a hipótese de aumento de ambas as métricas
+    foi sustentada. As mudanças rápidas no fim devem ser conferidas no
+    vídeo antes de serem interpretadas.
 -   **TP1:** hipótese de redução da profundidade não sustentada; a
     excursão vertical média foi maior com carga.
 -   **TP2:** há uma tendência de aumento da amplitude e da velocidade
@@ -495,8 +575,9 @@ dependências entre arquivos e retirar caminhos locais fixos.
 
 O conjunto de scripts identificado não implementa atualmente o cálculo
 de centro de massa, energia, potência ou trabalho positivo, nem o
-descarte explícito de 0,15 s nas bordas para picos e integrações. Esses
-cálculos não devem ser descritos no relatório como realizados.
+descarte de bordas para integrar potência. O cálculo dos picos de
+velocidade angular da TP2, por sua vez, exclui 0,15 s no início e no fim
+de cada repetição.
 
 Os arquivos `.mat` guardam dados e resultados intermediários; para
 inserir figuras no relatório, devem ser utilizados gráficos exportados
@@ -518,10 +599,11 @@ diferentes; cada curva continua representando uma tentativa individual.
 Compara o deslocamento horizontal relativo do quadril nas condições C1
 (sem perturbação) e C2 (com perturbação). As linhas tracejadas
 representam as repetições e as linhas sólidas representam as médias.
-É a figura mais diretamente relacionada às métricas de oscilação
-horizontal escolhidas para T6. A queda acentuada no extremo direito do
-gráfico deve ser conferida nos dados antes de ser interpretada; pode
-representar comportamento de borda ou dado atípico.
+As faixas sombreadas mostram média mais ou menos um desvio-padrão. O
+tempo é normalizado em 0--100% e o gráfico mostra a tentativa completa,
+inclusive as mudanças rápidas perto do fim. Elas podem ser uma resposta
+à perturbação ou um problema de rastreamento; conferir o vídeo antes de
+atribuir uma interpretação.
 
 ### `resultados/analise_T6/T6_angulo_variacoes.png`
 
@@ -542,10 +624,11 @@ representa dispersão entre repetições, não um intervalo de confiança.
 
 Mostra o deslocamento vertical do joelho em relação à posição inicial
 durante o afundo, para as três repetições de cada condição. Valores mais
-negativos indicam deslocamento para baixo. A região de menor valor
-representa aproximadamente a maior descida do joelho. É a figura
-principal para discutir a excursão vertical como estimativa indireta da
-profundidade. A legenda contém uma entrada extra (`data1`), que pode ser
+negativos indicam deslocamento para baixo. A figura documenta a forma e
+o momento da descida e do retorno. A métrica principal reportada é a
+amplitude vertical total da curva, `max(y) - min(y)`, que é invariante
+à subtração da posição inicial; não é apenas o módulo do valor mínimo
+relativo. A legenda contém uma entrada extra (`data1`), que pode ser
 removida antes de inserir a figura no relatório.
 
 ### `resultados/analise_TP1/trajetoria_joelho.png`
@@ -597,9 +680,9 @@ não significância estatística.
 Mostra a velocidade angular do braço ao longo da tarefa. Valores
 positivos e negativos correspondem aos sentidos opostos do movimento
 (elevação e retorno, conforme a convenção do cálculo). Pode ser usada
-para discutir velocidade média e picos. A legenda também contém uma
-entrada extra (`data1`), que deve ser removida ou corrigida antes da
-inclusão no relatório.
+para discutir velocidade média e picos. Os primeiros e últimos 0,15 s
+de cada repetição são omitidos, e a legenda identifica somente as seis
+repetições, sem a entrada espúria `data1`.
 
 ## 9.4 Bonecos palito em instantes representativos
 
@@ -638,6 +721,7 @@ priorizar:
 As figuras de ângulo do joelho em T6 e de ângulo do tornozelo em TP1 são
 complementares; incluí-las somente se forem explicadas como análises
 adicionais. Antes da entrega, conferir unidades, nomes das condições,
-identificação das repetições e legendas. Corrigir as entradas `data1` e
-inspecionar os extremos das curvas de T6 antes de interpretar ou
-apresentar essas figuras.
+identificação das repetições e legendas. Remover a entrada `data1` da
+figura de deslocamento vertical de TP1 e mencionar que as métricas T6
+usam a tentativa completa; interpretar as mudanças rápidas finais com
+cautela e conferir o vídeo.

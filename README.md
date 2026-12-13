@@ -75,9 +75,12 @@ Marque cada item conforme concluir.
 - [X] Calcular médias e desvios-padrão por condição.
 - [X] Gerar gráficos comparativos das condições.
 - [X] Normalizar o tempo para comparação das curvas.
+- [X] Manter a tentativa completa nas métricas e curvas de T6; conferir mudanças rápidas dos quadros finais no vídeo antes de atribuir sua causa.
 - [X] Verificar se a variação observada no sinal da condição perturbada também aparece nos dados originais.
 
 **Observação:** o RMS representa a dispersão da posição em torno da média de cada tentativa, enquanto o deslocamento horizontal representa a excursão total. Portanto, as duas métricas não necessariamente apresentam a mesma tendência.
+
+**Resultados na tentativa completa:** o deslocamento horizontal foi **0,0853 ± 0,0168 m** em C1 e **0,1130 ± 0,0230 m** em C2; o RMS foi **0,0242 ± 0,0034 m** em C1 e **0,0173 ± 0,0046 m** em C2. Os resultados são mistos: o deslocamento aumentou, mas o RMS diminuiu. Portanto, a amostra não permite concluir que a hipótese de aumento de ambas as métricas foi sustentada. Mudanças rápidas no fim podem ser respostas corretivas à perturbação ou problemas de rastreamento; devem ser conferidas no vídeo. A comparação é descritiva e baseada em três repetições por condição.
 
 ### Tarefa 2 — Afundo (TP1)
 
@@ -125,7 +128,7 @@ A utilização de uma mochila pesada altera a profundidade e a trajetória do jo
 - [X] Avaliar as diferenças entre as condições considerando a variação entre repetições.
 - [X] Visualizar instantes representativos da repetição C2_R1 para verificar a continuidade do movimento.
 
-**Resultados observados:** a profundidade vertical média estimada foi de aproximadamente 0,4358 m em C1 e 0,4674 m em C2, uma diferença de aproximadamente 3,16 cm. Assim, a condição com mochila apresentou maior excursão vertical média, contrariando a hipótese inicial. A condição C2 também apresentou maior dispersão entre as repetições.
+**Resultados observados:** a excursão vertical total do joelho (`máximo − mínimo` durante o movimento completo) foi de **0,4458 ± 0,0063 m** em C1 e **0,4738 ± 0,0127 m** em C2, com três repetições por condição. A diferença entre as médias foi de aproximadamente **2,81 cm**, maior em C2. Portanto, a hipótese de que a mochila reduziria a excursão vertical não foi sustentada por esta métrica. C2 também apresentou maior dispersão entre as repetições. Esses valores representam a amplitude vertical total, não a distância da posição inicial até o ponto mais baixo; a excursão é apenas uma aproximação indireta da profundidade.
 
 **Critério de comparação:** utilizar as mesmas métricas e o mesmo intervalo de movimento nas condições C1 e C2, considerando a execução completa, desde a posição inicial até o retorno dos pés lado a lado.
 
@@ -168,13 +171,14 @@ A velocidade angular máxima foi calculada como informação complementar para o
 - [X] Calcular médias e desvios-padrão da amplitude por condição.
 - [X] Calcular a velocidade angular a partir da derivada temporal do ângulo.
 - [X] Calcular a velocidade angular máxima durante a elevação e o retorno.
+- [X] Excluir 0,15 s de cada borda ao procurar os picos de velocidade angular.
 - [X] Calcular a velocidade angular absoluta média.
 - [X] Gerar gráficos comparativos dos ângulos das seis repetições.
 - [X] Gerar gráficos comparativos das velocidades angulares.
 - [X] Normalizar o tempo em porcentagem da tarefa.
 - [X] Comparar as métricas entre C1 e C2, considerando a variação entre repetições.
 
-**Resultados observados:** a amplitude angular média foi de aproximadamente 96,13° em C1 e 102,85° em C2. A velocidade angular absoluta média foi de aproximadamente 48,73°/s em C1 e 58,12°/s em C2. Os picos máximos de velocidade durante a elevação foram semelhantes entre as condições, enquanto a velocidade média absoluta foi maior na condição com mochila.
+**Resultados observados:** a amplitude angular média foi de aproximadamente 96,13° em C1 e 102,85° em C2. A velocidade angular absoluta média foi de aproximadamente 48,73 ± 3,35°/s em C1 e 58,12 ± 4,67°/s em C2. Excluindo 0,15 s de cada borda ao procurar picos, o pico médio de elevação foi 128,57 ± 4,35°/s em C1 e 125,34 ± 8,58°/s em C2; os picos foram semelhantes. A velocidade média absoluta foi maior na condição com mochila, mas a comparação é descritiva e baseada em três repetições por condição.
 
 **Resultado esperado da etapa 4:** métricas calculadas para todas as tentativas válidas, usando os mesmos critérios nas condições comparadas.
 
