@@ -227,16 +227,18 @@ movimento deve ser interpretado com cautela.
 **Integração de potência:** não se aplica no conjunto atual, pois não há
 cálculo de centro de massa, energia, potência ou trabalho.
 
-Também não foram encontrados scripts que implementem explicitamente: -
-Centro de massa do sistema. - Energia potencial (`Ep`). - Energia
-cinética (`Ec`). - Potência. - Trabalho positivo. - Integração com
-descarte das bordas. - Integração por `trapz` ou `cumtrapz` limitada às
-bordas.
+Não estão implementados:
 
-Portanto, esses itens precisariam ser implementados caso façam parte do
-planejamento final. As métricas atualmente implementadas são
-principalmente deslocamentos, RMS, excursões, ângulos e velocidade
-angular.
+- Centro de massa do sistema.
+- Energia potencial (`Ep`) e energia cinética (`Ec`).
+- Potência e trabalho positivo.
+- Integração limitada às bordas válidas.
+
+Essas grandezas não fazem parte das métricas selecionadas na seção 2 e
+não são necessárias para as comparações atuais de T6, TP1 e TP2. Se o
+docente exigir também centro de massa, energias, potência ou trabalho,
+essa parte ainda não está processada; além do MATLAB, será necessário
+confirmar massa corporal e parâmetros antropométricos dos segmentos.
 
 ------------------------------------------------------------------------
 
@@ -322,16 +324,18 @@ Calcula: - Excursão vertical do joelho. - Excursão horizontal do
 joelho. - Valores individuais das seis repetições. - Média e
 desvio-padrão de C1 e C2.
 
-**Arquivos gerados:** - `excursao_individual_TP1.csv` -
-`resumo_excursao_TP1.csv`
+**Arquivos gerados:** `excursao_individual_TP1.csv` e
+`resumo_excursao_TP1.csv`, em `resultados/analise_TP1/`.
 
 **Script complementar:** `calcular_inclinacao_todas_TP1.m`
 
 Calcula: - Inclinação da perna em relação à vertical. - Mínimo, máximo e
 amplitude individual. - Média e desvio-padrão por condição.
 
-**Arquivos gerados:** - `metricas_individuais_TP1.csv` -
-`resumo_metricas_TP1.csv`
+**Arquivos gerados:** `metricas_individuais_TP1.csv` e
+`resumo_metricas_TP1.csv`, em `resultados/analise_TP1/`. A primeira
+tabela contém mínimos, máximos e amplitude da inclinação por repetição;
+a segunda contém média e desvio-padrão por condição.
 
 ### Sobreposição das curvas
 
@@ -340,12 +344,11 @@ amplitude individual. - Média e desvio-padrão por condição.
 -   Normaliza o tempo em porcentagem da tarefa.
 -   Sobrepõe a trajetória vertical do joelho esquerdo, em coordenada
     absoluta e em deslocamento relativo à posição inicial.
--   A curva relativa ajuda a visualizar a descida e o retorno; o valor
-    principal da tabela continua sendo a excursão total `max(y) -
-    min(y)` calculada por `calcular_excursao_joelho_TP1.m`.
--   O script também calcula a distância da posição inicial até o ponto
-    mais baixo. Essa é uma medida diferente e não deve ser confundida
-    com a excursão total nem usada como valor principal nesta análise.
+-   Salva as figuras `trajetoria_joelho.png` e
+    `TP1_deslocamento_vertical_joelho_C1_C2.png`, sem a entrada espúria
+    `data1`, além dos dados interpolados em `trajetorias_verticais_TP1.mat`.
+-   A curva relativa ajuda a visualizar a descida e o retorno; a métrica
+    principal continua sendo a excursão total `max(y) - min(y)`.
 
 O script `calcular_inclinacao_TP1.m` permite conferir individualmente a
 inclinação da perna.
@@ -365,6 +368,12 @@ A diferença entre as médias é `C2 - C1 = 0,0281 m` (aproximadamente
 correspondiam à distância entre a posição inicial e o ponto mais baixo,
 uma métrica diferente, e foram substituídos aqui pela excursão total
 escolhida.
+
+Como medida complementar, a amplitude da inclinação da perna foi
+`83,08 ± 1,29°` em C1 e `81,35 ± 0,80°` em C2. Os valores por repetição
+estão em `metricas_individuais_TP1.csv` e o resumo está em
+`resumo_metricas_TP1.csv`; a diferença pequena deve ser interpretada com
+cautela, considerando a dispersão e o caráter complementar dessa medida.
 
 ### Resposta à pergunta
 
@@ -412,9 +421,14 @@ completa.
 
 Também apresenta médias e desvios-padrão das duas condições.
 
+O script também calcula a amplitude angular para cada tentativa usando o
+mesmo ângulo e coordenadas filtradas. Assim, os dois resultados
+selecionados para TP2 ficam reunidos nas tabelas abaixo.
+
 **Arquivos gerados em `resultados/analise_TP2/`:**
 
-- `resultados_velocidade_TP2.csv`: métricas por repetição.
+- `resultados_velocidade_TP2.csv`: amplitude angular, velocidade média
+  absoluta e picos por repetição.
 - `resumo_velocidade_TP2.csv`: médias e desvios-padrão por condição.
 - `TP2_velocidade_angular_C1_C2.png`: curvas de velocidade, sem os
   trechos de borda usados para a análise dos picos.
@@ -434,11 +448,11 @@ média e dispersão.
 
 ### Resultados observados
 
-**Amplitude angular média:** - **C1:** aproximadamente 96,13°. - **C2:**
-aproximadamente 102,85°.
+**Amplitude angular (média ± desvio-padrão):** - **C1:** 96,13 ± 2,16°.
+- **C2:** 102,85 ± 4,49°.
 
-**Velocidade angular absoluta média:** - **C1:** aproximadamente
-48,73°/s. - **C2:** aproximadamente 58,12°/s.
+**Velocidade angular absoluta média (média ± desvio-padrão):** -
+**C1:** 48,73 ± 3,35°/s. - **C2:** 58,12 ± 4,67°/s.
 
 Após excluir 0,15 s de cada borda, os picos médios (média ± desvio-padrão)
 foram:
@@ -494,15 +508,16 @@ repetição, além da média e do desvio-padrão por condição.
 ## 5.2 TP1 --- Afundo
 
 **Curvas base × variação** - `comparar_trajetoria_vertical_TP1.m`:
-curvas verticais do joelho esquerdo e direito. -
+curvas verticais do joelho esquerdo em coordenada absoluta e relativa. -
 `calcular_inclinacao_todas_TP1.m`: gráfico e resultados da inclinação da
 perna.
 
-As curvas são normalizadas em 0--100% da tarefa.
+As curvas são normalizadas em 0--100% da tarefa e exportadas em
+`resultados/analise_TP1/`.
 
-**Tabelas** - `calcular_excursao_joelho_TP1.m` -
-`excursao_individual_TP1.csv` - `resumo_excursao_TP1.csv` -
-`metricas_individuais_TP1.csv`: resultados da inclinação.
+**Tabelas** `excursao_individual_TP1.csv`, `resumo_excursao_TP1.csv`,
+`metricas_individuais_TP1.csv` e `resumo_metricas_TP1.csv`, todas em
+`resultados/analise_TP1/`.
 
 ## 5.3 TP2 --- Elevação dos braços
 
@@ -512,10 +527,10 @@ angulares do ombro em 0--100% da tarefa. -
 angulares. - `gerar_graficos_comparativos.m`: comparação adicional entre
 condições.
 
-**Tabelas** - `calcular_angulos_todas_repeticoes.m` -
-`calcular_velocidade_angular_TP2.m` -
-`resultados_angulos_todas_repeticoes.csv` -
-`resultados_velocidade_TP2.csv` - `resumo_velocidade_TP2.csv`
+**Tabelas** `resultados_velocidade_TP2.csv` e
+`resumo_velocidade_TP2.csv`, em `resultados/analise_TP2/`. A primeira
+contém amplitude angular, velocidade média absoluta e picos por
+repetição; a segunda contém média e desvio-padrão por condição.
 
 ------------------------------------------------------------------------
 
@@ -559,6 +574,11 @@ corporais. - Parâmetros de processamento e filtragem. - Um boneco de
 palito em instante representativo de cada tarefa. - Limitações gerais da
 análise 2D.
 
+Esses dados de coleta devem ser transcritos dos registros e vídeos; não
+precisam de novo processamento MATLAB. As imagens dos bonecos estão em
+`resultados/bonecos_palito/`, mas a coerência anatômica dos segmentos
+deve ser conferida visualmente com o vídeo e o mapa de marcadores.
+
 **Atenção:** não afirmar que uma hipótese foi confirmada apenas porque
 as médias seguem a direção esperada. A interpretação deve considerar a
 magnitude da diferença e a variabilidade entre repetições. Não foi
@@ -568,16 +588,19 @@ realizado teste estatístico.
 
 # 8. Observações sobre a reprodução dos resultados
 
-Os nomes e as funções dos scripts foram organizados conforme o
-levantamento disponível. Antes da entrega definitiva, recomenda-se
-conferir a execução dos scripts em uma pasta independente, verificar
-dependências entre arquivos e retirar caminhos locais fixos.
+Os arquivos de resultados foram regenerados e organizados nas pastas
+`resultados/analise_T6/`, `resultados/analise_TP1/`,
+`resultados/analise_TP2/` e `resultados/bonecos_palito/`. Para escrever o
+relatório com as métricas selecionadas, não é necessário executar MATLAB
+novamente. A margem de 0,15 s é usada nos picos de velocidade angular da
+TP2; não há integração de potência porque essa grandeza não foi
+selecionada.
 
-O conjunto de scripts identificado não implementa atualmente o cálculo
-de centro de massa, energia, potência ou trabalho positivo, nem o
-descarte de bordas para integrar potência. O cálculo dos picos de
-velocidade angular da TP2, por sua vez, exclui 0,15 s no início e no fim
-de cada repetição.
+O cálculo de centro de massa, energia, potência e trabalho positivo não
+está implementado. Esses cálculos só são necessários se o grupo decidir
+incluí-los além das métricas selecionadas; nesse caso, será preciso
+confirmar os parâmetros antropométricos dos segmentos e refazer o
+processamento correspondente.
 
 Os arquivos `.mat` guardam dados e resultados intermediários; para
 inserir figuras no relatório, devem ser utilizados gráficos exportados
@@ -628,8 +651,8 @@ negativos indicam deslocamento para baixo. A figura documenta a forma e
 o momento da descida e do retorno. A métrica principal reportada é a
 amplitude vertical total da curva, `max(y) - min(y)`, que é invariante
 à subtração da posição inicial; não é apenas o módulo do valor mínimo
-relativo. A legenda contém uma entrada extra (`data1`), que pode ser
-removida antes de inserir a figura no relatório.
+relativo. A linha de referência da posição inicial não aparece como uma
+série adicional na legenda.
 
 ### `resultados/analise_TP1/trajetoria_joelho.png`
 
@@ -687,10 +710,11 @@ repetições, sem a entrada espúria `data1`.
 ## 9.4 Bonecos palito em instantes representativos
 
 As imagens a seguir mostram a posição dos marcadores e as conexões
-segmentares em um instante de cada repetição indicada no nome. Servem
-para documentar a reconstrução 2D do corpo e conferir se os segmentos
-representados fazem sentido anatômico; não são gráficos de resultados
-nem representam a trajetória inteira.
+segmentares em um instante de cada repetição indicada no nome. Servem para documentar a reconstrução 2D do corpo e apoiar a inspeção dos
+segmentos; não são gráficos de resultados nem representam a trajetória
+inteira. A validação anatômica final exige compará-los com o vídeo e o
+mapa de marcadores; as imagens sozinhas não comprovam que todas as
+conexões estejam corretas.
 
 - `resultados/bonecos_palito/T6_C1_R1.png`: T6, condição sem perturbação,
   repetição 1.
@@ -720,8 +744,37 @@ priorizar:
 
 As figuras de ângulo do joelho em T6 e de ângulo do tornozelo em TP1 são
 complementares; incluí-las somente se forem explicadas como análises
-adicionais. Antes da entrega, conferir unidades, nomes das condições,
-identificação das repetições e legendas. Remover a entrada `data1` da
-figura de deslocamento vertical de TP1 e mencionar que as métricas T6
-usam a tentativa completa; interpretar as mudanças rápidas finais com
-cautela e conferir o vídeo.
+adicionais. A figura de deslocamento vertical de TP1 foi regenerada sem
+a entrada espúria `data1`. Antes da entrega, conferir unidades, nomes
+das condições, identificação das repetições e legendas. Para T6, as
+métricas usam a tentativa completa; interpretar as mudanças rápidas
+finais com cautela e conferir o vídeo.
+
+------------------------------------------------------------------------
+
+# 10. Situação da entrega MATLAB
+
+Para as métricas selecionadas nas três tarefas, os resultados por
+repetição, as médias e os desvios-padrão, as curvas comparativas e as
+figuras de referência estão salvos em `resultados/`. O outro grupo pode
+usar diretamente esses CSVs e PNGs para escrever o relatório; não precisa
+executar MATLAB nem recalcular as métricas.
+
+Antes de concluir o relatório, ainda é necessário:
+
+- Conferir os bonecos palito com o vídeo e o mapa de marcadores. As
+  conexões e comprimentos dos segmentos nos quadros escolhidos parecem
+  plausíveis, mas isso não confirma sozinho a identidade anatômica dos
+  pontos rastreados.
+- Rever os quadros finais de T6 para interpretar as mudanças rápidas do
+  quadril sem presumir que sejam erro de rastreamento.
+- Transcrever para métodos os dados da coleta (setup, taxa de quadros,
+  calibração e informações antropométricas aplicáveis) a partir dos
+  registros originais.
+- Usar as conclusões descritivas e limitações registradas neste guia.
+
+O cálculo de centro de massa, energias, potência e trabalho positivo não
+foi incluído, pois essas grandezas não estão entre as métricas
+selecionadas. Se o roteiro ou o docente exigir esses cálculos
+adicionalmente, o processamento MATLAB ainda não estará completo para
+esse escopo ampliado.

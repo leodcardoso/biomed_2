@@ -17,11 +17,7 @@ load(fullfile(pasta, arquivo), 'dados');
 
 %% 2. SELECIONAR REPETICAO
 
-if isfield(dados, 'arquivo')
-    nomesArquivos = {dados.arquivo};
-else
-    nomesArquivos = {dados.arquivo};
-end
+nomesArquivos = {dados.arquivo};
 
 [indice, confirmado] = listdlg( ...
     'PromptString', 'Selecione a repeticao:', ...
@@ -38,6 +34,10 @@ ensaio = dados(indice);
 tempo = ensaio.tempo;
 marcadores = ensaio.marcadoresUnicos;
 nomesMarcadores = fieldnames(marcadores);
+joelho = [];
+tornozelo = [];
+calcanhar = [];
+pontaPe = [];
 
 %% 3. IDENTIFICAR MARCADORES
 
@@ -56,7 +56,7 @@ if contains(arquivoAtual, 'TP1')
     calcanhar = buscarMarcador(marcadores, 'calcanhar_e');
     pontaPe = buscarMarcador(marcadores, 'ponta_do_pe_E');
 
-elseif contains(arquivo, 'TP2')
+elseif contains(arquivoAtual, 'TP2')
 
     fprintf('\nTarefa identificada: TP2 - ELEVACAO DO BRACO\n');
 

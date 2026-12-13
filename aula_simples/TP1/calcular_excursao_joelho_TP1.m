@@ -12,14 +12,20 @@ close all;
 
 %% 1. Carregar dados
 
-[arquivo, pasta] = uigetfile('*.mat', ...
-    'Selecione dados_processados_com_marcadores_unicos.mat');
+caminhoDados = getenv('BIOMECH_DATA_FILE');
 
-if isequal(arquivo, 0)
-    error('Nenhum arquivo selecionado.');
+if isempty(caminhoDados)
+   [arquivo, pasta] = uigetfile('*.mat', ...
+       'Selecione dados_processados_com_marcadores_unicos.mat');
+
+   if isequal(arquivo, 0)
+       error('Nenhum arquivo selecionado.');
+   end
+
+   caminhoDados = fullfile(pasta, arquivo);
 end
 
-S = load(fullfile(pasta, arquivo));
+S = load(caminhoDados);
 dados = S.dados;
 
 %% 2. Inicializar resultados
@@ -197,14 +203,20 @@ disp(tabelaResumo);
 
 %% 6. Salvar resultados
 
-save('resultados_excursao_joelho_TP1.mat', ...
+pastaProjeto = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+pastaResultados = fullfile(pastaProjeto, 'resultados', 'analise_TP1');
+
+if ~exist(pastaResultados, 'dir')
+    mkdir(pastaResultados);
+end
+
+save(fullfile(pastaResultados, 'resultados_excursao_joelho_TP1.mat'), ...
     'tabelaIndividual', 'tabelaResumo');
 
-writetable(tabelaIndividual, ...
-    'excursao_individual_TP1.csv');
-
-writetable(tabelaResumo, ...
-    'resumo_excursao_TP1.csv');
+writetable(tabelaIndividual, fullfile(pastaResultados, ...
+    'excursao_individual_TP1.csv'));
+writetable(tabelaResumo, fullfile(pastaResultados, ...
+    'resumo_excursao_TP1.csv'));
 
 fprintf('\nResultados da TP1 salvos com sucesso.\n');
 

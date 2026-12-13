@@ -178,7 +178,7 @@ A velocidade angular máxima foi calculada como informação complementar para o
 - [X] Normalizar o tempo em porcentagem da tarefa.
 - [X] Comparar as métricas entre C1 e C2, considerando a variação entre repetições.
 
-**Resultados observados:** a amplitude angular média foi de aproximadamente 96,13° em C1 e 102,85° em C2. A velocidade angular absoluta média foi de aproximadamente 48,73 ± 3,35°/s em C1 e 58,12 ± 4,67°/s em C2. Excluindo 0,15 s de cada borda ao procurar picos, o pico médio de elevação foi 128,57 ± 4,35°/s em C1 e 125,34 ± 8,58°/s em C2; os picos foram semelhantes. A velocidade média absoluta foi maior na condição com mochila, mas a comparação é descritiva e baseada em três repetições por condição.
+**Resultados observados:** a amplitude angular foi **96,13 ± 2,16°** em C1 e **102,85 ± 4,49°** em C2. A velocidade angular absoluta média foi **48,73 ± 3,35°/s** em C1 e **58,12 ± 4,67°/s** em C2. Excluindo 0,15 s de cada borda ao procurar picos, o pico médio de elevação foi **128,57 ± 4,35°/s** em C1 e **125,34 ± 8,58°/s** em C2; os picos foram semelhantes. A tabela por repetição e o resumo por condição estão em `resultados/analise_TP2/resultados_velocidade_TP2.csv` e `resultados/analise_TP2/resumo_velocidade_TP2.csv`. A comparação é descritiva e baseada em três repetições por condição.
 
 **Resultado esperado da etapa 4:** métricas calculadas para todas as tentativas válidas, usando os mesmos critérios nas condições comparadas.
 
@@ -192,8 +192,8 @@ A velocidade angular máxima foi calculada como informação complementar para o
 - [X] Normalizar o tempo em porcentagem da tarefa.
 - [X] Identificar as diferenças observadas entre as condições.
 - [X] Avaliar o tamanho das diferenças em relação à variação entre réplicas.
-- [ ] Classificar cada hipótese como sustentada, não sustentada ou inconclusiva pelos dados.
-- [ ] Registrar e discutir as limitações que afetam a interpretação.
+- [X] Classificar cada hipótese como sustentada, não sustentada ou inconclusiva pelos dados no guia de análises.
+- [X] Registrar e discutir as limitações que afetam a interpretação no guia de análises.
 
 **Observação:** as comparações são descritivas e consideram apenas três repetições por condição. Não foi realizada inferência estatística.
 
