@@ -1,0 +1,303 @@
+3.1 Formular uma pergunta para cada tarefa
+%%%%%%%%%%%%T6
+
+A aplicação de uma perturbação durante o equilíbrio unipodal aumenta o deslocamento horizontal e a oscilação do quadril em comparação à condição sem perturbação?
+
+Hipótese:
+
+Espera-se que a aplicação da perturbação aumente o deslocamento horizontal e a oscilação do quadril, indicando maior instabilidade postural durante a manutenção do equilíbrio unipodal.
+
+%%%%%%%%%%%% TP1
+
+A utilização de uma mochila pesada altera a profundidade e a trajetória do joelho durante a execução do afundo?
+
+**Hipótese:** esperava-se que a utilização da carga pudesse reduzir a excursão vertical do joelho, indicando uma possível redução da profundidade do movimento.
+
+%%%%%%%%%%%%%%%%%% TP2
+A utilização de uma mochila pesada altera a amplitude e a velocidade angular do movimento de elevação dos braços à frente?
+
+
+
+3.2 Escolher as métricas
+
+
+%%%%%%%%%%%%%%%%%% T6
+* **Deslocamento horizontal do marcador do quadril (m):** diferença entre as posições horizontais máxima e mínima durante a tentativa.
+* **Oscilação horizontal (RMS, m):** raiz do valor quadrático médio dos desvios da posição horizontal em relação à média da própria tentativa.
+
+
+
+%%%% TP1
+* **Excursão vertical do joelho (m):** diferença entre as posições verticais máxima e mínima do joelho durante o movimento completo. É utilizada como medida indireta da variação vertical do joelho durante o afundo.
+* **Excursão horizontal do joelho (m):** diferença entre as posições horizontais máxima e mínima do joelho durante o movimento completo. Permite avaliar a amplitude do deslocamento horizontal do joelho.
+* **Inclinação da perna em relação à vertical (graus):** ângulo geométrico entre o segmento joelho–tornozelo e a vertical. Foi calculada como análise complementar, mas apresentou pouca capacidade de diferenciar as condições.
+
+
+
+
+
+
+
+%%%%%%%% TP2
+* **Amplitude angular (graus):** diferença entre os ângulos máximo e mínimo durante a tentativa.
+* **Velocidade angular absoluta média (graus/s):** média do módulo da velocidade angular ao longo da tentativa.
+
+
+
+
+3.3 Processar os dados
+
+
+
+
+
+1. Importar CSV, converter para metros e criar o tempo
+processar_dados.m:
+
+Importação dos CSV: linhas 38-59.
+Identificação da coluna Time: linhas 98-104.
+Cálculo de dt e da frequência de amostragem pela diferença real do tempo: linhas 111-117.
+Identificação dos marcadores: linhas 151-183.
+Conversão de centímetros para metros (/100): linhas 184-186.
+Interpolação e filtragem: linhas 189-196.
+Salvamento em dados_processados.mat: linhas 246-247.
+Exemplo real dos dados: T6_C1_R1.csv.
+
+Observação: o tempo não é reconstruído com uma taxa fixa escolhida manualmente. Ele usa diretamente os valores da coluna Time exportada pelo Kinovea e calcula fs = 1/dt.
+
+2. Selecionar trajetórias sem duplicatas
+verificar_marcadores_duplicados.m verifica pares com distância máxima entre trajetórias.
+identificar_marcadores_unicos.m cria marcadoresUnicos.
+O resultado é salvo em dados_processados_com_marcadores_unicos.mat.
+A tolerância atual para considerar uma trajetória duplicada é 1e-9 m.
+
+3. Montar o modelo de segmentos corporais
+visualizar_boneco.m:
+
+Seleção do ensaio: linhas 16-34.
+Busca dos marcadores: linhas 38-56.
+Definição dos segmentos: linhas 63-125.
+Desenho dos segmentos: linhas 236-244.
+Atualização do modelo quadro a quadro: linhas 258-289.
+Utilitários adicionais:
+
+verificar_posicao_marcadores.m: mostra os marcadores em um instante específico.
+marcadores_identicos.m: compara pares específicos de marcadores equivalentes.
+4. Filtragem das coordenadas
+Implementada em processar_dados.m:
+
+frequenciaCorte = 6 Hz
+ordemFiltro = 2
+Butterworth passa-baixas: linhas 132-133
+filfilt para filtragem ida e volta: linhas 195-196
+A comparação entre sinais original e filtrado pode ser feita com:
+
+comparar_sinais.m
+verificar_extremidade_T6.m
+5. Recalcular os ângulos com dados filtrados
+calcular_angulos_todas_repeticoes.m
+T6: joelho.
+TP1: tornozelo.
+TP2: ombro.
+Usa xFiltrado e yFiltrado.
+Implementa acosd e 180 - anguloInterno na função auxiliar.
+Scripts específicos:
+
+calcular_angulo_T6.m
+calcular_angulo_TP1.m
+calcular_angulo_TP2.m
+6. Cálculo das métricas escolhidas
+T6 — equilíbrio unipodal
+calcular_metricas_T6.m
+comparar_oscilacao_T6.m
+Métricas:
+deslocamento horizontal do quadril;
+RMS horizontal;
+médias e desvios-padrão por condição.
+TP1 — afundo
+calcular_excursao_joelho_TP1.m
+calcular_inclinacao_todas_TP1.m
+Métricas:
+excursão vertical e horizontal do joelho;
+inclinação da perna em relação à vertical;
+mínimos, máximos e amplitudes.
+TP2 — elevação dos braços
+calcular_velocidade_angular_TP2.m
+comparar_trajetorias_TP2.m
+A velocidade angular usa gradient(angulo, t) em calcular_velocidade_angular_TP2.m.
+7. Margem de 0,15 s nas bordas
+Não foi encontrada uma margem explícita de 0,15 s aplicada a picos ou integração no repositório.
+
+Nenhum dos scripts pesquisados implementa explicitamente:
+
+centro de massa do sistema;
+(E_p);
+(E_c);
+potência;
+trabalho positivo;
+integração com descarte das bordas;
+findpeaks com margem de tempo;
+uma integração tipo trapz/cumtrapz limitada às bordas.
+Portanto, esses itens ainda precisariam ser implementados caso façam parte do planejamento final. As métricas atualmente implementadas são principalmente deslocamentos, RMS, excursões, ângulos e velocidade angular.
+
+
+
+3.4 Comparar as condições e responder à pergunta
+T6 — Equilíbrio unipodal
+Métricas individuais e por condição
+calcular_metricas_T6.m
+Calcula para cada repetição:
+Deslocamento horizontal máximo do quadril.
+RMS horizontal do quadril.
+Calcula média e desvio-padrão de C1 e C2.
+Gera metricas_individuais_T6.csv e resumo_metricas_T6.csv.
+Sobreposição das curvas
+comparar_oscilacao_T6.m
+
+Normaliza o tempo de 0 a 100%.
+Sobrepõe as curvas de C1 e C2.
+Apresenta todas as repetições, média e faixa de dispersão.
+gerar_graficos_comparativos.m também permite gerar gráficos comparativos normalizados dos ângulos das tarefas.
+
+Conclusão da hipótese
+Não há script que classifique automaticamente a hipótese. A interpretação atual está registrada no README.md.
+
+TP1 — Afundo
+Métricas individuais e por condição
+calcular_excursao_joelho_TP1.m
+
+Excursão vertical do joelho.
+Excursão horizontal do joelho.
+Valores individuais das seis repetições.
+Média e desvio-padrão de C1 e C2.
+Gera excursao_individual_TP1.csv e resumo_excursao_TP1.csv.
+calcular_inclinacao_todas_TP1.m
+
+Inclinação da perna em relação à vertical.
+Mínimo, máximo e amplitude individual.
+Média e desvio-padrão por condição.
+Gera metricas_individuais_TP1.csv e resumo_metricas_TP1.csv.
+Sobreposição das curvas
+comparar_trajetoria_vertical_TP1.m
+
+Normaliza o tempo em porcentagem.
+Sobrepõe as trajetórias verticais dos joelhos esquerdo e direito.
+Calcula a profundidade individual e o tempo do ponto mais baixo.
+calcular_inclinacao_TP1.m permite conferir individualmente a inclinação da perna.
+
+Conclusão da hipótese
+A hipótese sobre a redução da profundidade não é sustentada pelos valores já registrados no README.md: C2 apresentou excursão vertical média maior que C1.
+
+TP2 — Elevação dos braços
+Métricas individuais e por condição
+calcular_angulos_todas_repeticoes.m
+
+Calcula o ângulo do ombro para todas as repetições.
+Apresenta mínimo, máximo, amplitude e média individual.
+Gera resultados_angulos_todas_repeticoes.csv.
+calcular_velocidade_angular_TP2.m
+
+Calcula a velocidade angular pela derivada temporal.
+Apresenta para cada repetição:
+Pico de elevação.
+Pico de retorno.
+Pico em módulo.
+Velocidade angular absoluta média.
+Apresenta médias e desvios-padrão das duas condições.
+Gera resultados_velocidade_TP2.csv.
+Sobreposição das curvas
+comparar_trajetorias_TP2.m
+
+Normaliza o tempo em porcentagem.
+Sobrepõe os ângulos das seis repetições.
+calcular_velocidade_angular_TP2.m também sobrepõe as velocidades normalizadas de C1 e C2.
+
+gerar_graficos_comparativos.m gera gráficos adicionais com média e dispersão.
+
+Conclusão da hipótese
+A classificação não é feita automaticamente. Os resultados observados estão resumidos no README.md.
+
+Limitação comum
+Nenhum script aplica atualmente uma margem fixa de 0,15 s na procura de picos ou na integração da potência. Portanto, essa condição ainda não está implementada no fluxo existente.
+
+
+
+T6 — Equilíbrio unipodal
+Curvas base × variação
+comparar_oscilacao_T6.m: sobrepõe C1 e C2 em tempo normalizado de 0 a 100%, com repetições individuais, médias e dispersão.
+gerar_graficos_comparativos.m: gera comparações adicionais dos resultados e intervalos de variação.
+Tabela das métricas
+calcular_metricas_T6.m
+Arquivos: metricas_individuais_T6.csv e resumo_metricas_T6.csv.
+Apresenta o deslocamento horizontal e o RMS do quadril por réplica, além da média e do desvio-padrão por condição.
+
+Resposta à pergunta
+A perturbação altera a oscilação horizontal do quadril. A conclusão deve comparar a magnitude da diferença entre C1 e C2 com a dispersão das três repetições. Como não foi aplicado teste estatístico, a classificação adequada é baseada no tamanho da diferença frente à variação observada.
+
+Limitações
+A análise foi realizada a partir da projeção 2D da captura.
+O marcador do quadril representa o movimento corporal apenas em uma posição aproximada.
+O movimento fora do plano do vídeo pode não ser registrado.
+Apenas três repetições por condição limitam a representatividade.
+Deslocamento e RMS podem mostrar tendências diferentes e não representam diretamente a estabilidade dinâmica.
+TP1 — Afundo
+Curvas base × variação
+comparar_trajetoria_vertical_TP1.m: curvas verticalmente normalizadas do joelho esquerdo e direito.
+calcular_inclinacao_todas_TP1.m: gráfico e resultados da inclinação da perna.
+Todas as curvas são normalizadas em 0–100% da tarefa.
+Tabela das métricas
+calcular_excursao_joelho_TP1.m
+Arquivos: excursao_individual_TP1.csv e resumo_excursao_TP1.csv.
+metricas_individuais_TP1.csv contém os resultados da inclinação.
+A excursão vertical média foi aproximadamente:
+
+C1: 0,4358 m.
+C2: 0,4674 m.
+Diferença: aproximadamente 0,0316 m.
+Resposta à pergunta
+A mochila aumentou a excursão vertical média do joelho. Portanto, a hipótese original — que a carga reduziria a profundidade do movimento — não foi sustentada pela amostra analisada.
+
+A diferença também esteve próxima da variação entre repetições, exigindo cautela. Logo, os dados podem indicar uma tendência, mas não permitem generalizar ou demonstrar causalidade.
+
+Limitações
+Não há marcador do quadril; portanto, não é possível calcular o ângulo convencional de flexão do joelho.
+A excursão vertical do joelho é apenas uma estimativa indireta da profundidade.
+A visão lateral deixa a análise limitada às coordenadas no plano da imagem.
+A profundidade relativa pode ser afetada pela posição da câmera, calibração e rastreamento.
+O tornozelo direito apresentou inconsistências e não foi utilizado nas análises.
+O modelo não considera inclinação do tronco, posição relativa do corpo ou carga externa de forma direta.
+Apenas seis repetições no total foram utilizadas.
+TP2 — Elevação dos braços
+Curvas base × variação
+comparar_trajetorias_TP2.m: curvas angulares do ombro em 0–100% da tarefa.
+calcular_velocidade_angular_TP2.m: curvas e resultados das velocidades angulares.
+gerar_graficos_comparativos.m: comparação adicional entre condições.
+Tabela das métricas
+calcular_angulos_todas_repeticoes.m
+calcular_velocidade_angular_TP2.m
+Arquivo: resultados_velocidade_TP2.csv.
+Os resultados observados foram:
+
+Amplitude angular média:
+C1: aproximadamente 96,13°.
+C2: aproximadamente 102,85°.
+Velocidade angular absoluta média:
+C1: aproximadamente 48,73°/s.
+C2: aproximadamente 58,12°/s.
+Resposta à pergunta
+Os dados sugerem que a mochila altera a amplitude e a velocidade média do movimento: as médias foram maiores na condição com carga.
+
+Entretanto, os dados não permitem concluir uma diferença causal definitiva. É necessário considerar os picos individuais, o desvio-padrão e a quantidade limitada de repetições.
+
+Limitações
+O ângulo é calculado no plano 2D da captura lateral.
+Não representa diretamente os graus de liberdade 3D da articulação do ombro.
+Mudanças no tronco, compensações do corpo ou pequenas diferenças de orientação afetam o resultado.
+O sinal derivado pode ampliar ruídos, mesmo após a filtragem.
+A mochila pode modificar a distribuição de massa sem permitir inferir diretamente a carga muscular.
+Apenas três repetições por condição limitam a identificação de variabilidade real.
+Conclusão geral
+TP1: hipótese não sustentada — a profundidade representada pela excursão vertical foi maior com carga.
+TP2: há uma tendência de aumento da amplitude e da velocidade média com carga, mas a hipótese não pode ser confirmada estatisticamente.
+T6: a conclusão depende da comparação entre a diferença das médias e a dispersão das repetições.
+Em todas as tarefas, os resultados são descritivos e não substituem inferência estatística ou análise 3D completa.
