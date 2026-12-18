@@ -1,0 +1,910 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\IfFileExists{brazil.ldf}{\usepackage[brazil]{babel}}{%
+  \renewcommand{\figurename}{Figura}%
+  \renewcommand{\tablename}{Tabela}%
+  \renewcommand{\refname}{Referências}%
+}
+\usepackage{lmodern}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx,booktabs,tabularx,array}
+\usepackage{xcolor,enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small UTFPR -- Introdução à Engenharia Biomédica}
+\fancyhead[R]{\small Módulo 2: Biomecânica}
+\fancyfoot[C]{\thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist[itemize]{nosep,leftmargin=*}
+\setlist[enumerate]{itemsep=3pt,leftmargin=*}
+\renewcommand{\arraystretch}{1.18}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\CM}{\textnormal{CM}}
+% Compilar com pdfLaTeX (duas vezes).
+% Manter a pasta imagens junto deste arquivo .tex.
+% Imagens oficiais: https://www.utfpr.edu.br/comunicacao/design
+% Substituir os textos-guia e os campos entre colchetes pelos dados reais.
+% Não incluir nome do voluntário nem outros identificadores pessoais.
+% As caixas de figuras são provisórias; substituir por \includegraphics.
+\newcommand{\guia}[1]{\par\begingroup\small\color{gray}\textit{Orientação: #1}\par\endgroup}
+\newcommand{\campo}[1]{\textit{[#1]}}
+\newcommand{\figura}[2]{%
+\begin{figure}[htbp]\centering
+\fbox{\parbox[c][3.2cm][c]{0.92\linewidth}{\centering\small #1}}
+\caption{#2}\end{figure}}
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}
+\noindent
+\begin{minipage}[c]{0.17\textwidth}
+  \raggedright
+  \includegraphics[width=2.1cm,keepaspectratio]{imagens/brasao_republica.png}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.58\textwidth}
+  \centering\small
+  Ministério da Educação\\[3pt]
+  \textbf{Universidade Tecnológica Federal do Paraná}\\[3pt]
+  Campus Apucarana
+\end{minipage}\hfill
+\begin{minipage}[c]{0.21\textwidth}
+  \raggedleft
+  \includegraphics[width=\linewidth,keepaspectratio]{imagens/logo_utfpr.png}
+\end{minipage}
+\par\vspace{0.35cm}
+\hrule
+\vspace{1.2cm}
+\centering
+{\large Introdução à Engenharia Biomédica\par}
+{\large Professor Daniel Prado de Campos\par}
+\vspace{2.3cm}
+{\LARGE\bfseries Relatório do Módulo 2 -- Biomecânica\par}
+\vspace{0.5cm}
+{\Large Análise cinemática 2D de tarefas motoras: \campo{tema ou tarefas do grupo}\par}
+\vspace{2cm}
+\textbf{Grupo -- Integrantes:}\par
+\campo{Ana Luiza Gonsales Gomes de Toledo -- 2383888}\par
+\campo{Gabrielle Kyoko Alves Abe -- 2419505}\par
+\campo{Kauane dos Santos Vieira -- 2553090}\par
+\campo{Leonardo Dal Poz Cardoso -- 2553104}\par
+\campo{Nícolas Henrique Teófilo de Lemos -- 2873346}\par
+\vfill
+Apucarana-PR\par
+13 de dezembro de 2026
+\end{titlepage}
+
+\section*{Resumo}
+Este trabalho comparou condições de execução de três tarefas motoras por cinemática bidimensional:
+equilíbrio unipodal sem e com perturbação manual (T6), avanço no lugar sem e com mochila de 5,42 kg nas
+costas (TP1) e elevação anterior do braço sem e com a mesma carga na mão esquerda (TP2). Foram analisadas
+três repetições de cada condição, totalizando 18 tentativas. As coordenadas exportadas do Kinovea foram
+convertidas para metros e filtradas no MATLAB. Em T6, a excursão horizontal média do quadril aumentou de
+0,0853 para 0,1130 m, enquanto o RMS diminuiu de 0,0242 para 0,0173 m, produzindo evidências mistas para
+a hipótese de aumento das duas métricas. Em TP1, a excursão vertical total do joelho aumentou de 0,4458 para
+0,4738 m, contrariando a hipótese de redução. Em TP2, a amplitude angular aumentou de 96,13 para 102,85° e
+a velocidade angular absoluta média de 48,73 para 58,12°/s. As comparações são descritivas, restritas a uma
+participante, com três repetições por condição, e dependem da validação dos marcadores e dos trechos finais de
+T6 nos vídeos.
+
+\textbf{Palavras-chave:} biomecânica; cinemática 2D; equilíbrio unipodal; avanço; elevação do braço.
+\campo{tarefa}.
+
+\section{Introdução}
+A análise cinemática por vídeo descreve posições, deslocamentos e ângulos ao longo do tempo. No contexto da
+Engenharia Biomédica, permite relacionar uma tarefa funcional a medidas objetivas do movimento, desde que
+sejam explicitados o modelo geométrico, as condições de filmagem e os limites da interpretação. O roteiro da
+disciplina propõe comparar uma condição base e uma variação em três tarefas, selecionando poucas métricas
+relacionadas às perguntas de pesquisa [1].
+No Kinovea, a calibração transforma coordenadas de imagem em medidas espaciais. A interpretação das
+trajetórias depende do sistema de coordenadas e do plano de calibração; movimentos fora desse plano e a
+perspectiva podem alterar as medidas aparentes [2, 3]. Neste estudo, os marcadores são representados por
+pontos e conexões entre segmentos no plano filmado. Essa reconstrução não fornece forças articulares ou gasto
+energético.
+No equilíbrio unipodal, a excursão e o RMS do quadril descrevem, respectivamente, a amplitude total do
+movimento horizontal e a dispersão em torno da posição média. No avanço, a trajetória do joelho informa a
+amplitude de seu deslocamento no plano. Na elevação do braço, o ângulo entre braço e tronco e sua derivada
+temporal descrevem o movimento projetado e sua velocidade. Essas medidas permitem comparar as execuções,
+preservando a distinção entre o que foi medido e suas possíveis explicações biomecânicas.
+
+\section{Objetivos e hipóteses}
+Comparar as condições C1 e C2 das três tarefas por métricas
+cinemáticas obtidas de vídeo 2D, apresentando os resultados por
+repetição, suas médias e desvios-padrão e uma resposta descritiva
+para cada pergunta.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Perguntas, condições e métricas selecionadas.}
+    \label{tab:objetivos_hipoteses}
+    \begin{tabularx}{\linewidth}{
+        @{}
+        >{\raggedright\arraybackslash}p{0.14\linewidth}
+        >{\raggedright\arraybackslash}p{0.22\linewidth}
+        >{\raggedright\arraybackslash}X
+        >{\raggedright\arraybackslash}p{0.19\linewidth}
+        @{}
+    }
+        \toprule
+        \textbf{Tarefa} &
+        \textbf{Condições} &
+        \textbf{Pergunta e hipótese} &
+        \textbf{Métricas} \\
+        \midrule
+
+        T6: equilíbrio unipodal
+        &
+        C1: sem perturbação.
+
+        C2: batidas das mãos nas mãos de outra pessoa.
+        &
+        A perturbação aumenta a excursão e o RMS horizontal
+        do quadril?
+
+        Esperava-se aumento de ambas as métricas.
+        &
+        Excursão horizontal (m); RMS horizontal (m).
+        \\
+        \midrule
+
+        TP1: avanço no lugar (afundo)
+        &
+        C1: sem carga.
+
+        C2: mochila de 5,42 kg nas costas.
+        &
+        A carga reduz a excursão vertical do joelho e altera
+        sua trajetória?
+
+        Esperava-se redução da excursão vertical.
+        &
+        Excursão vertical total (m); excursão horizontal
+        total (m).
+        \\
+        \midrule
+
+        TP2: elevação anterior do braço
+        &
+        C1: sem carga.
+
+        C2: mochila de 5,42 kg na mão esquerda.
+        &
+        A carga altera a amplitude e a velocidade angular?
+
+        Análise exploratória: direção esperada não registrada
+        no material disponível.
+        &
+        Amplitude angular ($^\circ$); velocidade angular
+        absoluta média ($^\circ$/s).
+        \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+Em T6, a excursão caracteriza os extremos atingidos e o RMS descreve
+o conjunto de desvios em torno da média, permitindo observar
+tendências distintas. Em TP1, a excursão vertical é uma medida
+indireta da profundidade e a horizontal caracteriza a extensão da
+trajetória. Em TP2, a amplitude resume o intervalo angular percorrido
+e a velocidade absoluta média resume a rapidez da execução,
+incluindo elevação e retorno.
+
+A pergunta de TP2 foi preservada sem atribuir uma hipótese
+direcional retrospectiva. Antes da entrega, o grupo deve recuperar,
+se existir, a previsão registrada antes da análise, pois o roteiro
+solicita uma direção esperada [1]. O pico de velocidade na elevação
+é apresentado apenas como informação complementar.
+
+\section{Materiais e métodos}
+\subsection{Participante e protocolo}
+Foi analisada uma participante de 23 anos, sexo feminino, massa corporal de 52 kg e estatura de 1,56 m, com mão e perna dominantes direitas, conforme a ficha de coleta [5]. Não é incluído seu nome. A câmera registrou o lado esquerdo do corpo, com a participante voltada para a esquerda. A ficha está datada de 03/12/2026.
+
+Em TP1, a participante iniciou com os pés lado a lado, realizou o avanço e retornou à posição inicial. Em C2, a mochila foi colocada nas costas. Em T6, manteve apoio unipodal por um período curto, com perturbação por contato das mãos em C2. Em TP2, elevou o braço anteriormente, com a mochila na mão esquerda em C2, e retornou. O registro denomina TP2 como extensão do braço a 90\ensuremath{^\circ}; a métrica utilizada descreve a elevação anterior projetada entre braço e tronco. A carga corresponde a aproximadamente 10,4\% da massa corporal.
+
+A ficha registra C1 antes de C2 para cada tarefa, sem evidência de contrabalançamento. Efeitos de familiarização, ordem e fadiga não podem ser separados da diferença de condição. Foram utilizadas as 18 séries disponíveis; não há descarte de uma repetição inteira documentado nos resultados selecionados.
+
+\subsection{Sistema de aquisição e calibração}
+\begin{table}[htbp]\centering\small
+\caption{Configuração documentada da coleta [5, 6].}
+\begin{tabular}{@{}P{4.17cm}P{11.39cm}@{}}\toprule
+\textbf{Parâmetro} & \textbf{Registro}\\\midrule
+Câmera e lente & Samsung Galaxy S22+, lente 1\ensuremath{\times}.\\
+Imagem e orientação & 1920 \ensuremath{\times} 1080 informado na ficha; orientação retrato. Nos arquivos .kva: ImageSize = 1080;1920 e Rotation = Rotate90.\\
+Taxa de quadros & 60 fps nominal. CaptureFramerate nos .kva: 59,6179 a 60,0142 fps.\\
+Posicionamento & Distância câmera-plano: 2,88 m; altura da câmera: 0,93 m; vista lateral esquerda.\\
+Foco/exposição & Não travados, segundo a ficha.\\
+Referência espacial & Faixa em L; distância física entre alvos 0-100: 0,998 m, segundo tarefas.txt.\\
+Escala dos arquivos & Os 18 projetos .kva registram linha de calibração de 100 cm.\\
+Eixos e origem & Coordenadas X e Y exportadas em centímetros. A localização física da origem e a orientação exata dos eixos ainda devem ser verificadas nos projetos/vídeos.\\
+\bottomrule\end{tabular}\end{table}
+Foi preservada a escala usada nos resultados recebidos. Se os mesmos alvos de 0,998 m tiverem sido cadastrados como 1,000 m, uma correção uniforme multiplicaria as medidas lineares por 0,998, reduzindo-as em 0,2\%. Ângulos permaneceriam iguais sob esse ajuste uniforme. A correspondência entre os alvos físicos e a linha de calibração deve ser confirmada antes de aplicar qualquer correção; não foi realizada reexportação ou reanálise espacial nesta versão.
+
+\begin{table}[htbp]\centering\small
+\caption{Séries de entrada e intervalos temporais por tarefa.}
+\begin{tabular}{@{}P{1.55cm}P{6.63cm}P{3.35cm}P{3.19cm}@{}}\toprule
+\textbf{Tarefa} & \textbf{Arquivos CSV por condição} & \textbf{Duração por tentativa (s)} & \textbf{fs pelos CSVs (Hz)}\\\midrule
+T6 & T6\_C1\_R1 a R3; T6\_C2\_R1 a R3 & 3,116 a 4,567 & 59,995 a 60,014\\
+TP1 & TP1\_C1\_R1 a R3; TP1\_C2\_R1 a R3 & 4,066 a 5,666 & 59,966 a 60,013\\
+TP2 & TP2\_C1\_R1 a R3; TP2\_C2\_R1 a R3 & 3,506 a 4,255 & 59,618 a 60,013\\
+\bottomrule\end{tabular}\end{table}
+A frequência das séries foi estimada como fs = 1/mediana(\ensuremath{\Delta}t), a partir da coluna Time. As pequenas diferenças em relação ao CaptureFramerate são compatíveis com o arredondamento dos tempos exportados. A normalização temporal dos gráficos não foi usada para calcular velocidades em graus por segundo; estas usam o tempo original.
+
+\subsection{Marcadores e modelo}
+Os nomes dos CSVs e os scripts fornecem um mapa nominal dos marcadores. Este mapa não substitui a confirmação anatômica nos vídeos, exigida pelo roteiro. Os nomes com sufixos .0 e /0 aparecem nas exportações e podem corresponder a trajetórias duplicadas; a seleção deve preservar a correspondência por arquivo.
+
+\begin{table}[htbp]\centering\small
+\caption{Mapa nominal dos marcadores usados nas métricas principais.}
+\begin{tabular}{@{}P{1.38cm}P{6.80cm}P{6.96cm}@{}}\toprule\textbf{Tarefa} & \textbf{Nome no CSV (antes de /X ou /Y)} & \textbf{Ponto nominal e uso}\\\midrule
+T6 & Quadril.0/0; em outras séries, conferir variantes & Quadril: excursão e RMS horizontais.\\
+TP1 & joelho\_E/0; joelho\_E.0/0 & Joelho esquerdo: excursões vertical e horizontal.\\
+TP1 & tornozelo\_E/0; tornozelo\_E.0/0 & Tornozelo esquerdo: segmento da perna e análise complementar.\\
+TP1 & calcanhar\_e/0; ponta\_do\_pe\_E/0 & Calcanhar e antepé: reconstrução do pé.\\
+TP2 & quadril\_E.0/0 & Quadril esquerdo: referência do tronco.\\
+TP2 & ombro\_E.0/0 & Ombro esquerdo: vértice do ângulo.\\
+TP2 & cotovelo\_E.0/0 & Cotovelo esquerdo: direção do braço.\\
+TP2 & cabeca\_E.0/0; pulso\_E.0/0 & Cabeça e punho: visualização do modelo.\\
+\bottomrule\end{tabular}\end{table}
+O modelo de T6 conecta os marcadores disponíveis de cabeça, ombro, braço, tronco e membro inferior. Em TP1, não há marcador de quadril para reconstruir a coxa e calcular a flexão convencional do joelho. O tornozelo direito apresentou inconsistências descritas pelo grupo e foi excluído das análises dessa tarefa [6]. Em TP2, o tronco é representado pela conexão ombro-quadril e o braço por ombro-cotovelo. Não foi calculado centro de massa ou modelo antropométrico ponderado por massa.
+
+\subsection{Processamento e comparação}
+A descrição a seguir foi conferida nos scripts recebidos. Os CSVs foram importados usando ponto e vírgula como delimitador e vírgula decimal; as coordenadas foram divididas por 100 para conversão de centímetros em metros. O tempo foi obtido da coluna Time. O script preenche coordenadas faltantes por interpolação linear, com extrapolação nas extremidades quando necessário. O volume de dados preenchidos por marcador não está quantificado nesta versão.
+
+Foi projetado um Butterworth passa-baixas de segunda ordem, corte de 6 Hz, aplicado às coordenadas X e Y com filtfilt. A aplicação bidirecional evita defasagem e produz ordem efetiva duplicada [4]. Trajetórias duplicadas foram identificadas por tolerância de 10 elevado a -9 m. Os ângulos foram calculados com as coordenadas filtradas.
+
+Os gráficos comparativos usam tempo normalizado de 0 a 100\%, com interpolação em 101 pontos nos scripts de comparação. As métricas foram calculadas em cada tentativa, antes da média entre repetições. A dispersão é o desvio-padrão amostral (n - 1), com n = 3 por condição; as repetições não representam três participantes. Não foi realizado teste de hipótese estatístico.
+
+Os cálculos de excursão, RMS e amplitude usam a tentativa completa. Em TP2, a velocidade é obtida por gradient(ângulo, tempo); a média do módulo usa a tentativa inteira, enquanto os picos e o gráfico de velocidade excluem os primeiros e os últimos 0,15 s. As médias e desvios-padrão desta versão foram conferidos a partir das tabelas individuais recebidas; o processamento MATLAB completo não foi reexecutado.
+
+\subsection{Definição das métricas}
+Para uma trajetória filtrada com N amostras, a excursão horizontal total é a diferença entre os extremos de X, em metros. A mesma definição é aplicada a Y para a excursão vertical do joelho em TP1:
+
+\[\Delta x=\max(x)-\min(x),\qquad \Delta y=\max(y)-\min(y).\]
+Em T6, a oscilação horizontal é o RMS dos desvios do quadril em relação à média da própria tentativa, em metros:
+
+\[\mathrm{RMS}_x=\sqrt{\frac{1}{N}\sum_{i=1}^{N}(x_i-\bar{x})^2}.\]
+No gráfico de TP1 é mostrado y(t) - y(t inicial). Subtrair a posição inicial não altera a excursão total, mas o módulo do mínimo relativo não é necessariamente igual a max(y) - min(y). A excursão vertical é uma aproximação indireta da profundidade do avanço e não uma medida do ângulo de flexão do joelho.
+
+Em TP2, os vetores são u = quadril - ombro e v = cotovelo - ombro. O ângulo adotado nos scripts específicos compara tronco e braço diretamente, em graus:
+
+\[\theta=\arccos\!\left(\frac{\mathbf{u}\cdot\mathbf{v}}{\|\mathbf{u}\|\|\mathbf{v}\|}\right),\qquad A_\theta=\max(\theta)-\min(\theta).\]
+
+A conversão do arco cosseno para graus é realizada com acosd. Esta convenção acompanha o gráfico TP2\_angulos\_ombro\_C1\_C2.png e a tabela de velocidades escolhidos. Outros scripts genéricos do projeto usam o ângulo suplementar; não foram usados como referência da direção de velocidade nesta análise. O ângulo descreve a projeção entre segmentos, sem isolar movimentos tridimensionais da articulação do ombro.
+
+\[\omega=\frac{d\theta}{dt},\qquad \overline{|\omega|}=\frac{1}{N}\sum_{i=1}^{N}|\omega_i|.\]
+A velocidade angular é expressa em graus por segundo. O pico complementar de elevação corresponde ao máximo de $\omega$ no intervalo interno após o descarte das bordas. As curvas normalizadas permitem comparar perfis, mas instantes percentuais iguais não garantem o mesmo evento motor. Não foi informado um instante preciso da perturbação em T6.
+
+\section{Resultados e discussão}
+
+\subsection{Qualidade dos dados e reconstrução}
+
+Há três repetições de cada condição nas três tarefas.
+As figuras de reconstrução fornecidas documentam instantes das
+séries C1/R1. São usadas como referência visual do processamento
+e ainda exigem comparação com as posições dos marcadores nos
+vídeos. Não foi concluída uma auditoria de oclusões, trocas de
+identidade ou variação de comprimento de todos os segmentos.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[
+        width=9cm,
+        height=5.25cm,
+        keepaspectratio
+    ]{imagens/T6_C1_R1.png}
+
+    \caption{Reconstrução 2D fornecida para T6, C1/R1.
+    O instante está indicado na própria imagem; correspondência
+    anatômica pendente de validação no vídeo.}
+    \label{fig:boneco_t6}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[
+        width=9cm,
+        height=5.25cm,
+        keepaspectratio
+    ]{imagens/TP1_C1_R1.png}
+
+    \caption{Reconstrução 2D fornecida para TP1, C1/R1.
+    O instante está indicado na própria imagem; correspondência
+    anatômica pendente de validação no vídeo.}
+    \label{fig:boneco_tp1}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[
+        width=9cm,
+        height=5.25cm,
+        keepaspectratio
+    ]{imagens/TP2_C1_R1.png}
+
+    \caption{Reconstrução 2D fornecida para TP2, C1/R1.
+    O instante está indicado na própria imagem; correspondência
+    anatômica pendente de validação no vídeo.}
+    \label{fig:boneco_tp2}
+\end{figure}
+
+Nas curvas de T6 há mudanças rápidas junto ao final,
+especialmente em C2. A presença dessas mudanças não permite
+atribuí-las automaticamente à resposta postural ou ao
+rastreamento. Os valores completos foram mantidos e essa
+incerteza é considerada na discussão. A posição de um marcador
+do quadril não representa diretamente o centro de massa ou o
+centro de pressão.
+
+\subsection{T6: equilíbrio unipodal}
+
+\textbf{Pergunta:} a perturbação por contato das mãos aumenta
+a excursão horizontal e o RMS do quadril em comparação à
+condição sem perturbação?
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[
+        width=15.8cm,
+        height=8.2cm,
+        keepaspectratio
+    ]{imagens/T6_curvas_C1_C2_oscilacao_quadril.png}
+
+    \caption{Deslocamento horizontal relativo do quadril.
+    C1: sem perturbação; C2: com perturbação.
+    Linhas tracejadas: repetições; contínuas: médias;
+    faixas: $\pm 1$ DP entre repetições.
+    Tempo normalizado. Figura recebida do processamento do grupo.}
+    \label{fig:oscilacao_t6}
+\end{figure}
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Métricas de T6 por repetição.}
+    \label{tab:t6_individual}
+
+    \begin{tabular}{@{}P{4.50cm}P{5.32cm}P{5.32cm}@{}}
+        \toprule
+
+        \textbf{Condição / réplica} &
+        \textbf{Excursão horizontal (m)} &
+        \textbf{RMS horizontal (m)} \\
+
+        \midrule
+        C1 / R1 & 0,0660 & 0,0228 \\
+        C1 / R2 & 0,0932 & 0,0281 \\
+        C1 / R3 & 0,0966 & 0,0219 \\
+        C2 / R1 & 0,0974 & 0,0221 \\
+        C2 / R2 & 0,1022 & 0,0129 \\
+        C2 / R3 & 0,1395 & 0,0168 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Comparação descritiva de T6:
+    três repetições por condição.}
+    \label{tab:t6_resumo}
+
+    \begin{tabular}{
+        @{}
+        P{4.83cm}
+        P{3.68cm}
+        P{3.68cm}
+        P{2.53cm}
+        @{}
+    }
+        \toprule
+
+        \textbf{Métrica} &
+        \textbf{C1: média $\pm$ DP} &
+        \textbf{C2: média $\pm$ DP} &
+        \textbf{C2 $-$ C1} \\
+
+        \midrule
+
+        Excursão horizontal (m) &
+        $0{,}0853 \pm 0{,}0168$ &
+        $0{,}1130 \pm 0{,}0230$ &
+        0,0278 \\
+
+        RMS horizontal (m) &
+        $0{,}0242 \pm 0{,}0034$ &
+        $0{,}0173 \pm 0{,}0046$ &
+        $-0{,}0070$ \\
+
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+A excursão média aumentou 0,0278 m (2,78 cm), enquanto o RMS
+diminuiu 0,0070 m. A diferença da excursão é da mesma ordem dos
+desvios-padrão entre repetições (0,0168 e 0,0230 m).
+Para o RMS, os desvios-padrão foram 0,0034 e 0,0046 m.
+Esses valores descrevem a variabilidade observada, sem
+estabelecer significância estatística.
+
+Uma excursão maior pode coexistir com RMS menor quando os
+extremos são atingidos em um trecho curto, enquanto a maior
+parte da trajetória permanece mais concentrada. Isso explica
+matematicamente as tendências distintas, mas não identifica
+sua causa neste ensaio. As mudanças finais devem ser
+confrontadas com o vídeo e com o início e o fim da tarefa.
+Os dados não sustentam conjuntamente a previsão de aumento
+das duas métricas; também não permitem concluir que a
+perturbação melhorou ou piorou a estabilidade global.
+
+\subsection{TP1: avanço no lugar (afundo)}
+
+\textbf{Pergunta:} a mochila de 5,42 kg nas costas reduz a
+excursão vertical do joelho e altera sua trajetória durante
+o avanço completo?
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[
+        width=15.8cm,
+        height=8.2cm,
+        keepaspectratio
+    ]{imagens/TP1_deslocamento_vertical_joelho_C1_C2.png}
+
+    \caption{Deslocamento vertical do joelho esquerdo em
+    relação ao início de cada repetição.
+    C1: sem carga; C2: mochila nas costas.
+    Valores negativos indicam deslocamento para baixo segundo
+    a convenção do gráfico. Tempo normalizado.}
+    \label{fig:deslocamento_tp1}
+\end{figure}
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Excursões do joelho por repetição em TP1.}
+    \label{tab:tp1_individual}
+
+    \begin{tabular}{@{}P{4.50cm}P{5.32cm}P{5.32cm}@{}}
+        \toprule
+
+        \textbf{Condição / réplica} &
+        \textbf{Excursão vertical (m)} &
+        \textbf{Excursão horizontal (m)} \\
+
+        \midrule
+        C1 / R1 & 0,4416 & 0,5731 \\
+        C1 / R2 & 0,4531 & 0,6123 \\
+        C1 / R3 & 0,4427 & 0,5850 \\
+        C2 / R1 & 0,4815 & 0,5976 \\
+        C2 / R2 & 0,4809 & 0,6287 \\
+        C2 / R3 & 0,4592 & 0,6092 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Comparação descritiva de TP1:
+    três repetições por condição.}
+    \label{tab:tp1_resumo}
+
+    \begin{tabular}{
+        @{}
+        P{4.83cm}
+        P{3.68cm}
+        P{3.68cm}
+        P{2.53cm}
+        @{}
+    }
+        \toprule
+
+        \textbf{Métrica} &
+        \textbf{C1: média $\pm$ DP} &
+        \textbf{C2: média $\pm$ DP} &
+        \textbf{C2 $-$ C1} \\
+
+        \midrule
+
+        Excursão vertical (m) &
+        $0{,}4458 \pm 0{,}0063$ &
+        $0{,}4738 \pm 0{,}0127$ &
+        0,0281 \\
+
+        Excursão horizontal (m) &
+        $0{,}5901 \pm 0{,}0201$ &
+        $0{,}6118 \pm 0{,}0157$ &
+        0,0217 \\
+
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+A excursão vertical total aumentou 0,0281 m (2,81 cm) com a
+mochila. A diferença entre as médias supera cada desvio-padrão
+observado (0,0063 m em C1 e 0,0127 m em C2), e todas as
+repetições C2 apresentaram excursão maior que as de C1.
+A dispersão foi maior em C2. A excursão horizontal aumentou
+0,0217 m, diferença da mesma ordem da dispersão entre repetições
+(0,0201 e 0,0157 m).
+
+A hipótese de redução da excursão vertical não foi sustentada
+nesta participante. A carga posterior pode acompanhar
+adaptações de postura e da execução, mas os dados disponíveis
+não permitem atribuir a mudança a uma estratégia específica.
+A amplitude total da trajetória do joelho não demonstra
+isoladamente maior profundidade relativa à posição inicial.
+Sem o marcador do quadril, não é possível estimar a flexão
+convencional do joelho nem o deslocamento pélvico para
+esclarecer esse mecanismo.
+
+\subsection{TP2: elevação anterior do braço}
+
+\textbf{Pergunta:} segurar a mochila de 5,42 kg na mão esquerda
+altera a amplitude do ângulo projetado entre braço e tronco
+e a velocidade angular absoluta média?
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[
+        width=14cm,
+        height=7.5cm,
+        keepaspectratio
+    ]{imagens/TP2_angulos_ombro_C1_C2.png}
+
+    \caption{Ângulo entre os vetores ombro-quadril e
+    ombro-cotovelo, por repetição.
+    C1: sem carga; C2: mochila na mão esquerda.
+    Curvas fornecidas pelo grupo, com tempo normalizado.}
+    \label{fig:angulos_tp2}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[
+        width=15.8cm,
+        height=8cm,
+        keepaspectratio
+    ]{imagens/TP2_velocidade_angular_C1_C2.png}
+
+    \caption{Velocidade angular de TP2 calculada no tempo real
+    e apresentada em tempo normalizado.
+    Valores positivos e negativos correspondem à elevação e
+    ao retorno na convenção usada.
+    As bordas de 0,15 s de cada repetição são omitidas.}
+    \label{fig:velocidade_tp2}
+\end{figure}
+
+As curvas mostram elevação e retorno, com diferenças entre
+repetições no formato e na proporção da tarefa ocupada por
+cada fase. Uma diferença no eixo normalizado não equivale
+diretamente a uma diferença de duração em segundos.
+A comparação das velocidades em graus por segundo foi feita
+nos sinais originais, antes da normalização.
+
+\subsubsection{Métricas e interpretação}
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Métricas de TP2 por repetição;
+    pico de elevação complementar.}
+    \label{tab:tp2_individual}
+
+    \begin{tabular}{
+        @{}
+        P{3.68cm}
+        P{3.35cm}
+        P{4.17cm}
+        P{3.52cm}
+        @{}
+    }
+        \toprule
+
+        \textbf{Condição / réplica} &
+        \textbf{Amplitude ($^\circ$)} &
+        \textbf{Vel. absoluta média ($^\circ$/s)} &
+        \textbf{Pico de elevação ($^\circ$/s)} \\
+
+        \midrule
+        C1 / R1 & 95,56 & 52,60 & 131,65 \\
+        C1 / R2 & 94,32 & 46,79 & 123,59 \\
+        C1 / R3 & 98,52 & 46,81 & 130,47 \\
+        C2 / R1 & 100,35 & 55,49 & 131,54 \\
+        C2 / R2 & 108,03 & 63,51 & 128,94 \\
+        C2 / R3 & 100,18 & 55,36 & 115,55 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Comparação descritiva de TP2:
+    três repetições por condição.}
+    \label{tab:tp2_resumo}
+
+    \begin{tabular}{
+        @{}
+        P{4.83cm}
+        P{3.68cm}
+        P{3.68cm}
+        P{2.53cm}
+        @{}
+    }
+        \toprule
+
+        \textbf{Métrica} &
+        \textbf{C1: média $\pm$ DP} &
+        \textbf{C2: média $\pm$ DP} &
+        \textbf{C2 $-$ C1} \\
+
+        \midrule
+
+        Amplitude ($^\circ$) &
+        $96{,}13 \pm 2{,}16$ &
+        $102{,}85 \pm 4{,}49$ &
+        6,72 \\
+
+        Vel. absoluta média ($^\circ$/s) &
+        $48{,}73 \pm 3{,}35$ &
+        $58{,}12 \pm 4{,}67$ &
+        9,39 \\
+
+        Pico de elevação ($^\circ$/s) &
+        $128{,}57 \pm 4{,}35$ &
+        $125{,}34 \pm 8{,}58$ &
+        $-3{,}23$ \\
+
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+A amplitude angular aumentou 6,72$^\circ$ e a velocidade
+angular absoluta média aumentou 9,39$^\circ$/s em C2.
+As diferenças superam cada desvio-padrão observado para as
+respectivas métricas; as três repetições C2 apresentaram
+valores maiores que as três C1. Isso descreve uma mudança
+consistente entre as execuções registradas, sem evidenciar
+por si só causalidade ou generalização para outras pessoas.
+
+O pico médio de elevação diminuiu 3,23$^\circ$/s, de
+$128{,}57 \pm 4{,}35$ para
+$125{,}34 \pm 8{,}58^\circ$/s.
+Essa diferença é menor que os desvios-padrão observados.
+Portanto, a maior velocidade absoluta média não corresponde
+a maior pico de elevação: o perfil completo, incluindo
+permanências e retorno, influencia a média.
+O pico de retorno e o pico em módulo são métricas diferentes
+e não devem substituir o pico de elevação na interpretação.
+
+A relação angular entre braço e tronco pode ser afetada por
+movimentos dos dois segmentos e pela projeção no plano da
+imagem. Uma amplitude maior não demonstra isoladamente
+aumento da mobilidade anatômica do ombro.
+Como não foi localizada uma previsão direcional anterior para
+TP2, os achados são apresentados como exploratórios; não se
+classifica retrospectivamente uma hipótese como confirmada
+com base no sentido observado.
+
+\subsection{Limitações}
+
+A análise reúne uma participante e três repetições por
+condição. A ordem C1 seguida de C2, sem controle documentado
+de intervalo ou familiarização, limita a atribuição das
+diferenças exclusivamente à carga ou à perturbação.
+As durações variam e não há um evento de perturbação
+sincronizado para T6. As curvas normalizadas não demonstram
+equivalência de fases.
+
+A captura 2D é sensível à perspectiva, aos movimentos fora
+do plano e ao deslocamento dos marcadores sobre os tecidos
+\cite{roteiro,kinovea_angulos}. A identidade anatômica de
+todos os pontos ainda requer validação visual.
+O preenchimento de falhas e os transientes de filtragem
+podem influenciar extremos e derivadas, e não foi feita
+análise de sensibilidade ao corte de 6 Hz.
+A pequena divergência entre a referência física de 0,998 m
+e o cadastro de 100 cm permanece documentada.
+
+O quadril isolado não mede centro de massa, centro de pressão
+ou estabilidade dinâmica. A excursão do joelho é uma medida
+indireta da profundidade. O ângulo braço-tronco não isola a
+articulação do ombro. Força, torque e grandezas energéticas
+não foram calculados.
+
+\section{Conclusão}
+
+Em T6, a perturbação foi acompanhada de maior excursão
+horizontal do quadril e menor RMS. Assim, a hipótese conjunta
+de aumento das duas métricas não foi sustentada, e a causa
+das mudanças rápidas finais permanece dependente da inspeção
+dos vídeos. Em TP1, a mochila nas costas foi acompanhada de
+maior excursão vertical total do joelho, contrariando a
+previsão de redução; a interpretação deve permanecer
+restrita a essa medida indireta da profundidade.
+Em TP2, a mochila na mão esquerda foi acompanhada de maior
+amplitude angular e maior velocidade absoluta média,
+enquanto os picos de elevação apresentaram valores próximos
+frente à variabilidade.
+
+Os achados respondem descritivamente às comparações da
+participante avaliada. Uma conclusão mais segura exige
+validar os marcadores e os eventos nos vídeos, resolver a
+correspondência da escala de calibração e ampliar o número
+de participantes e de repetições com melhor controle da
+ordem e das condições de execução.
+
+\begin{thebibliography}{9}
+
+\addcontentsline{toc}{section}{Referências}
+
+\bibitem{roteiro}
+CAMPOS, Daniel Prado de.
+\textit{Módulo 2: Biomecânica -- Roteiro de Atividades}.
+Introdução à Engenharia Biomédica, UTFPR,
+Campus Apucarana, 2026.
+Material da disciplina fornecido no projeto.
+
+\bibitem{kinovea_coordenadas}
+KINOVEA.
+\textit{Coordinate system}.
+Documentação.
+Disponível em:
+\url{https://www.kinovea.org/help/en/measurement/coordinatesystem.html}.
+Acesso em: 15 dez. 2026.
+
+\bibitem{kinovea_angulos}
+KINOVEA.
+\textit{Measuring angles}.
+Documentação.
+Disponível em:
+\url{https://kinovea.org/help/en/measurement/angle.html}.
+Acesso em: 15 dez. 2026.
+
+\bibitem{filtfilt}
+MATHWORKS.
+\textit{filtfilt: Zero-phase digital filtering}.
+Documentação MATLAB.
+Disponível em:
+\url{https://www.mathworks.com/help/signal/ref/filtfilt.html}.
+Acesso em: 15 dez. 2026.
+
+\bibitem{coleta}
+GRUPO BIOMED.
+\textit{Ficha de coleta -- Módulo 2: Biomecânica;
+tarefas.txt; projetos Kinovea (.kva)}.
+Registros da coleta fornecidos para elaboração do
+relatório, 2026.
+
+\bibitem{analises}
+GRUPO BIOMED.
+\textit{Guia de análises, scripts e resultados para
+elaboração do relatório}.
+Projeto biomed\_2-main: dados CSV,
+scripts MATLAB e resultados, 2026.
+
+\end{thebibliography}
+
+\appendix
+
+\section{Organização e reprodução da análise}
+A base recebida contém Dados/ com os 18 CSVs,
+aula\_simples/ com os scripts e resultados/ com tabelas e
+figuras. Os dois conjuntos de CSVs fornecidos foram
+comparados após leitura tabular e têm conteúdo idêntico,
+embora os arquivos não sejam idênticos byte a byte.
+Os arquivos .kva preservam os projetos de rastreamento do
+Kinovea 2025.2 e a calibração cadastrada.
+
+Fluxo indicado pelos scripts:
+processar\_dados.m
+$\rightarrow$
+identificar\_marcadores\_unicos.m
+$\rightarrow$
+visualizar\_boneco.m.
+
+Para T6:
+calcular\_metricas\_T6.m e comparar\_oscilacao\_T6.m.
+
+Para TP1:
+calcular\_excursao\_joelho\_TP1.m e
+comparar\_trajetoria\_vertical\_TP1.m.
+
+Para TP2:
+comparar\_trajetorias\_TP2.m e
+calcular\_velocidade\_angular\_TP2.m.
+
+As rotinas usam seleção de arquivos/pastas; algumas aceitam
+BIOMECH\_DATA\_FILE para indicar o MAT de entrada.
+O processamento requer MATLAB e funções de filtragem do
+Signal Processing Toolbox. Os códigos completos e entradas
+permanecem no ZIP original; não foram alterados nesta redação.
+
+\clearpage
+
+\section{Conferências antes da entrega}
+
+Esta é uma versão preliminar desenvolvida a partir dos
+resultados recebidos. Os itens abaixo devem ser resolvidos
+e este apêndice pode ser removido da versão final depois
+da revisão do grupo.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \caption{Pendências documentadas.}
+    \label{tab:pendencias}
+
+    \begin{tabular}{@{}P{3.52cm}P{12.04cm}@{}}
+        \toprule
+
+        \textbf{Item} &
+        \textbf{Ação necessária} \\
+
+        \midrule
+
+        Identificação &
+        Os cinco nomes e RAs foram incorporados conforme a
+        versão enviada pelo grupo. Conferir a grafia e
+        confirmar a data de entrega indicada na capa. \\
+
+        Vídeos &
+        A pasta pública foi localizada, mas reprodução e
+        obtenção do vídeo não concluíram nesta sessão.
+        Conferir identidade dos marcadores, bonecos palito,
+        perturbação e quadros finais de T6. \\
+
+        Calibração &
+        Conferir se a referência física de 0,998 m é a linha
+        cadastrada como 100 cm. Se houver correção,
+        reexportar/reprocessar de forma consistente,
+        incluindo tabelas e figuras. \\
+
+        TP2: hipótese &
+        Confirmar se existia direção esperada registrada
+        antes dos resultados. Na ausência, manter caráter
+        exploratório e discutir a adequação ao roteiro
+        com o docente. \\
+
+        Marcadores e dados &
+        Completar mapa por arquivo e quantificar
+        oclusões/interpolação; conferir segmentos sem
+        assumir que nomes de coluna garantam identidade
+        anatômica. \\
+
+        Gráficos T6 &
+        Se exigida identificação individual de cada curva,
+        acrescentar R1/R2/R3 à legenda: a figura recebida
+        agrupa as repetições por condição. \\
+
+        Reprodução &
+        Executar o fluxo MATLAB completo em uma pasta
+        organizada e confirmar as mesmas métricas.
+        Nesta revisão foram conferidas as estatísticas
+        das tabelas, os tempos dos CSVs e os parâmetros
+        visíveis dos scripts. \\
+
+        Capa institucional &
+        Enviar os arquivos oficiais
+        brasao\_republica.png e logo\_utfpr.png para a
+        pasta imagens, se exigidos. O código compila
+        sem esses dois arquivos e mostra os textos
+        institucionais. \\
+
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Dados já incorporados: mochila de 5,42 kg; participante de
+23 anos, 52 kg e 1,56 m; câmera Samsung Galaxy S22+ com
+60 fps nominais; distância de 2,88 m; altura de 0,93 m;
+lado esquerdo; orientação retrato; C2 de TP1 com a mochila
+nas costas; C2 de TP2 com a mochila na mão esquerda.
+
+\end{document}
